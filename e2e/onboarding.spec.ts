@@ -37,7 +37,6 @@ test.describe('first-run onboarding', () => {
     await page.getByText('スキップ').click();
 
     await page.getByRole('button', { name: '設定', exact: true }).click();
-    await page.getByText('一般').click();
     await page.getByText('使い方を見る').click();
 
     await expect(page.getByRole('heading', { name: 'MediMateへようこそ' })).toBeVisible();

@@ -33,7 +33,7 @@ const ja = {
   settings: {
     title: '設定',
     sectionGeneral: '一般',
-    sectionGeneralDesc: '言語・ダークモード・使い方',
+    sectionGeneralDesc: '言語・ダークモード',
     sectionNotifications: '通知',
     sectionNotificationsDesc: '強制リマインド',
     sectionFamily: '家族と共有',
@@ -70,6 +70,8 @@ const ja = {
     resetData: 'データリセット',
     resetConfirm: '全データを削除しますか？',
     resetFailed: 'データの削除に失敗しました。もう一度お試しください。',
+    contact: 'お問い合わせ',
+    contactDesc: 'ご意見・不具合報告など',
   },
   onboarding: {
     skip: 'スキップ',
@@ -112,7 +114,7 @@ const en: typeof ja = {
   settings: {
     title: 'Settings',
     sectionGeneral: 'General',
-    sectionGeneralDesc: 'Language, dark mode, how to use',
+    sectionGeneralDesc: 'Language, dark mode',
     sectionNotifications: 'Notifications',
     sectionNotificationsDesc: 'Reminder notifications',
     sectionFamily: 'Family Sharing',
@@ -149,6 +151,8 @@ const en: typeof ja = {
     resetData: 'Reset all data',
     resetConfirm: 'Delete all data?',
     resetFailed: 'Failed to delete data. Please try again.',
+    contact: 'Contact us',
+    contactDesc: 'Feedback, bug reports & more',
   },
   onboarding: {
     skip: 'Skip',

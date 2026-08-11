@@ -8,6 +8,7 @@ import { ScanReviewModal } from './components/ScanReviewModal';
 import { QuickLogSheet } from './components/QuickLogSheet';
 import { InteractionCheckModal } from './components/InteractionCheckModal';
 import { AccountView } from './components/AccountView';
+import { ContactFormView } from './components/ContactFormView';
 import { Medication, MedicationLog, ViewMode, DailyCondition, GlobalActionLog, ReportConfig, ReminderSettings, VitalRecord, MedicalRecord, MedicalContacts } from './types';
 import { UNITS, LABELS } from './constants';
 import { HomeView } from './features/home/HomeView';
@@ -19,7 +20,7 @@ import { MedicalHistoryView } from './features/medicalHistory/MedicalHistoryView
 import { MedicalContactsView } from './features/medicalContacts/MedicalContactsView';
 import { ReminderOverlay } from './components/ReminderOverlay';
 import { OnboardingOverlay } from './components/OnboardingOverlay';
-import { Loader2, RotateCcw, ChevronRight, ChevronLeft, FileDown, Bell, Clock, AlertTriangle, Download, Upload, ShieldAlert, Moon, Sun, HelpCircle, Activity, Syringe, Phone, Users, Settings, Stethoscope, Database } from 'lucide-react';
+import { Loader2, RotateCcw, ChevronRight, ChevronLeft, FileDown, Bell, Clock, AlertTriangle, Download, Upload, ShieldAlert, Moon, Sun, HelpCircle, Activity, Syringe, Phone, Users, Settings, Stethoscope, Database, Mail } from 'lucide-react';
 import { recognizeImages } from './utils/ocrRecognize';
 import { parseOcrTextToMedication } from './utils/ocrParse';
 import { markMedicationTaken } from './utils/medicationActions';
@@ -109,6 +110,7 @@ const App: React.FC = () => {
   const [showMedicalContacts, setShowMedicalContacts] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
   const [settingsCategory, setSettingsCategory] = useState<'general' | 'notifications' | 'health' | 'data' | null>(null);
+  const [showContact, setShowContact] = useState(false);
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
 
   const toggleTheme = () => {
@@ -711,6 +713,22 @@ const App: React.FC = () => {
                 </div>
                 <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
               </button>
+
+              <button onClick={() => setShowOnboarding(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-teal-50 dark:bg-teal-500/10 text-teal-600 rounded-2xl flex items-center justify-center"><HelpCircle size={24}/></div>
+                  <div className="text-left"><p className="text-lg">{t.settings.howToUse}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.howToUseDesc}</p></div>
+                </div>
+                <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
+              </button>
+
+              <button onClick={() => setShowContact(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 rounded-2xl flex items-center justify-center"><Mail size={24}/></div>
+                  <div className="text-left"><p className="text-lg">{t.settings.contact}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.contactDesc}</p></div>
+                </div>
+                <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
+              </button>
             </div>
           </div>
         )}
@@ -719,6 +737,8 @@ const App: React.FC = () => {
       <BottomNav currentView={view} onChange={setView} />
 
       {showOnboarding && <OnboardingOverlay onFinish={handleFinishOnboarding} />}
+
+      {showContact && <ContactFormView onClose={() => setShowContact(false)} />}
 
       {showReminderOverlay && (
         <ReminderOverlay 
@@ -731,7 +751,7 @@ const App: React.FC = () => {
       )}
 
       {showInteractionCheck && (
-        <InteractionCheckModal medications={medications} onClose={() => setShowInteractionCheck(false)} />
+        <InteractionCheckModal medications={medications} onClose={() => { setShowInteractionCheck(false); setSettingsCategory(null); }} />
       )}
 
       {showVitals && (
@@ -739,7 +759,7 @@ const App: React.FC = () => {
           vitals={vitals}
           onSave={handleSaveVital}
           onDelete={handleDeleteVital}
-          onClose={() => setShowVitals(false)}
+          onClose={() => { setShowVitals(false); setSettingsCategory(null); }}
           readOnly={isViewer}
         />
       )}
@@ -749,7 +769,7 @@ const App: React.FC = () => {
           records={medicalRecords}
           onSave={handleSaveMedicalRecord}
           onDelete={handleDeleteMedicalRecord}
-          onClose={() => setShowMedicalHistory(false)}
+          onClose={() => { setShowMedicalHistory(false); setSettingsCategory(null); }}
           readOnly={isViewer}
         />
       )}
@@ -758,7 +778,7 @@ const App: React.FC = () => {
         <MedicalContactsView
           contacts={medicalContacts}
           onSave={setMedicalContacts}
-          onClose={() => setShowMedicalContacts(false)}
+          onClose={() => { setShowMedicalContacts(false); setSettingsCategory(null); }}
           readOnly={isViewer}
         />
       )}
@@ -843,14 +863,6 @@ const App: React.FC = () => {
                       </button>
                     </div>
                   </div>
-
-                  <button onClick={() => setShowOnboarding(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-teal-50 dark:bg-teal-500/10 text-teal-600 rounded-2xl flex items-center justify-center"><HelpCircle size={24}/></div>
-                      <div className="text-left"><p className="text-lg">{t.settings.howToUse}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.howToUseDesc}</p></div>
-                    </div>
-                    <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
-                  </button>
                 </>
               )}
 
