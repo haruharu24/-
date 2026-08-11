@@ -12,6 +12,7 @@ test.describe('IndexedDB persistence', () => {
     await expect(page.getByRole('heading', { name: '永続化テスト薬' })).toBeVisible();
 
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('通知').click();
     await page.getByRole('switch', { name: '強制リマインド' }).click();
     await page.locator('input[type="time"]').fill('07:30');
 
@@ -34,6 +35,7 @@ test.describe('IndexedDB persistence', () => {
     }
 
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('通知').click();
     await expect(page.getByRole('switch', { name: '強制リマインド' })).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('input[type="time"]')).toHaveValue('07:30');
 
@@ -52,6 +54,7 @@ test.describe('IndexedDB persistence', () => {
 
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('データ管理').click();
     await page.getByText('データリセット').click();
 
     // The reset flow reloads the page itself; wait for that reload to land

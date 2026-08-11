@@ -4,6 +4,7 @@ test.describe('pharmacy & hospital contacts', () => {
   test('fills in and saves pharmacy/hospital contact info, then shows it on reopen', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('薬局・病院の連絡先').click();
 
     await expect(page.getByRole('heading', { name: '薬局・病院の連絡先' })).toBeVisible();

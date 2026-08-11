@@ -4,6 +4,7 @@ test.describe('backup export/import', () => {
   test('exports the current data as a downloadable JSON file', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('データ管理').click();
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -16,6 +17,7 @@ test.describe('backup export/import', () => {
   test('imports a backup file and restores its medications after confirming', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('データ管理').click();
 
     // The import flow shows a window.confirm() before restoring, then a window.alert()
     // once it's done — accept every dialog for the rest of this test.

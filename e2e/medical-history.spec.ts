@@ -4,6 +4,7 @@ test.describe('allergy & medical history tracking', () => {
   test('adds, edits, and deletes an allergy record from settings', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('アレルギー・既往歴').click();
 
     await expect(page.getByRole('heading', { name: 'アレルギー・既往歴' })).toBeVisible();
@@ -32,6 +33,7 @@ test.describe('allergy & medical history tracking', () => {
   test('adds a medical history record independently from allergies', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('アレルギー・既往歴').click();
 
     await page.getByRole('button', { name: '既往歴を追加' }).click();

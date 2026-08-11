@@ -30,6 +30,7 @@ test.describe('AI interaction check (Gemini call stubbed)', () => {
     }
 
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('飲み合わせチェック(AI)').click();
 
     await expect(page.getByText('薬A × 薬B')).toBeVisible();

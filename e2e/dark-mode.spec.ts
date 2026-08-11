@@ -4,6 +4,7 @@ test.describe('dark mode toggle', () => {
   test('toggling dark mode updates the html class and persists across reloads', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('一般').click();
 
     await expect(page.locator('html')).not.toHaveClass(/dark/);
 

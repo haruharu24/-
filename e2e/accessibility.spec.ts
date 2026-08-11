@@ -124,6 +124,7 @@ test.describe('accessibility @a11y', () => {
   test('report setup view has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('レポート作成').click();
     const violations = await scan(page);
     expect(violations, formatViolations(violations)).toEqual([]);
@@ -167,6 +168,7 @@ test.describe('accessibility @a11y', () => {
   test('the vitals tracking screen has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('バイタル記録').click();
     await expect(page.getByRole('heading', { name: 'バイタル記録' })).toBeVisible();
 
@@ -177,6 +179,7 @@ test.describe('accessibility @a11y', () => {
   test('the vitals add-record form has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('バイタル記録').click();
     await page.getByRole('button', { name: /記録を追加/ }).click();
     await expect(page.getByRole('dialog', { name: 'バイタルを記録' })).toBeVisible();
@@ -188,6 +191,7 @@ test.describe('accessibility @a11y', () => {
   test('the vitals tracking screen with a recorded reading (chart + list row) has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('バイタル記録').click();
     await page.getByRole('button', { name: /記録を追加/ }).click();
     await page.getByRole('button', { name: '体重', exact: true }).click();
@@ -202,6 +206,7 @@ test.describe('accessibility @a11y', () => {
   test('the allergy/medical history screen has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('アレルギー・既往歴').click();
     await expect(page.getByRole('heading', { name: 'アレルギー・既往歴' })).toBeVisible();
 
@@ -212,6 +217,7 @@ test.describe('accessibility @a11y', () => {
   test('the allergy/medical history add-record form has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('アレルギー・既往歴').click();
     await page.getByRole('button', { name: 'アレルギーを追加' }).click();
     await expect(page.getByRole('dialog', { name: '記録を追加' })).toBeVisible();
@@ -223,6 +229,7 @@ test.describe('accessibility @a11y', () => {
   test('the allergy/medical history screen with a recorded entry (severity badge + edit/delete buttons) has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('アレルギー・既往歴').click();
     await page.getByRole('button', { name: 'アレルギーを追加' }).click();
     await page.getByLabel('アレルギーの原因').fill('ペニシリン');
@@ -237,6 +244,7 @@ test.describe('accessibility @a11y', () => {
   test('the pharmacy/hospital contacts screen has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('薬局・病院の連絡先').click();
     await expect(page.getByRole('heading', { name: '薬局・病院の連絡先' })).toBeVisible();
 
@@ -247,6 +255,7 @@ test.describe('accessibility @a11y', () => {
   test('the report preview screen has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('レポート作成').click();
     await page.getByText('レポートを生成する').click();
     await expect(page.getByRole('heading', { name: 'Report' })).toBeVisible();
@@ -258,19 +267,20 @@ test.describe('accessibility @a11y', () => {
   test('the report preview screen with vitals/allergy/contacts data (charts + populated sections) has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
 
     await page.getByText('バイタル記録').click();
     await page.getByRole('button', { name: /記録を追加/ }).click();
     await page.getByRole('button', { name: '体重', exact: true }).click();
     await page.getByLabel('体重(kg)').fill('62.5');
     await page.getByRole('button', { name: '記録する' }).click();
-    await page.getByRole('button', { name: '戻る' }).click();
+    await page.getByRole('dialog', { name: 'バイタル記録' }).getByLabel('戻る').click();
 
     await page.getByText('アレルギー・既往歴').click();
     await page.getByRole('button', { name: 'アレルギーを追加' }).click();
     await page.getByLabel('アレルギーの原因').fill('ペニシリン');
     await page.getByRole('button', { name: '保存する' }).click();
-    await page.getByRole('button', { name: '戻る' }).click();
+    await page.getByRole('dialog', { name: 'アレルギー・既往歴' }).getByLabel('戻る').click();
 
     await page.getByText('薬局・病院の連絡先').click();
     await page.getByLabel('薬局名').fill('さくら薬局');
@@ -303,7 +313,10 @@ test.describe('accessibility @a11y', () => {
   test('the settings screen has no detectable a11y violations in English', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('一般').click();
     await page.getByText('English').click();
+    await expect(page.getByRole('heading', { name: 'General' })).toBeVisible();
+    await page.getByRole('button', { name: '戻る' }).click();
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
     const violations = await scan(page);
     expect(violations, formatViolations(violations)).toEqual([]);
