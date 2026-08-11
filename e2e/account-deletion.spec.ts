@@ -6,12 +6,13 @@ test.describe('account deletion', () => {
     const suffix = Date.now();
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('家族と共有').click();
 
-    await page.getByRole('button', { name: '新規登録' }).click();
+    await page.getByRole('button', { name: '新規登録する' }).click();
     await page.getByPlaceholder('メールアドレス').fill(`solo-${suffix}@example.com`);
     await page.getByPlaceholder('パスワード(8文字以上)').fill('password123');
     await page.getByRole('button', { name: 'アカウントを作成する' }).click();
-    await expect(page.getByText(`solo-${suffix}@example.com`)).toBeVisible();
+    await expect(page.getByRole('dialog', { name: '家族と共有' }).getByText(`solo-${suffix}@example.com`)).toBeVisible();
 
     await page.getByRole('button', { name: /アカウントを削除/ }).click();
     await expect(page.getByRole('dialog', { name: 'アカウントを削除' })).toBeVisible();
@@ -25,9 +26,9 @@ test.describe('account deletion', () => {
     await page.getByLabel('パスワード').fill('password123');
     await page.getByRole('button', { name: '完全に削除する' }).click();
 
-    // Back to the logged-out login/register form.
-    await expect(page.getByPlaceholder('メールアドレス')).toBeVisible();
-    await expect(page.getByPlaceholder('パスワード(8文字以上)')).toBeVisible();
+    // Back to the logged-out entry screen (register/login choice).
+    await expect(page.getByRole('button', { name: '新規登録する' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '既にアカウントをお持ちの方はこちら' })).toBeVisible();
   });
 
   test('blocks deleting an owner of a multi-member household until ownership is transferred', async ({ browser, request }) => {
@@ -43,16 +44,19 @@ test.describe('account deletion', () => {
     await pageB.goto('/');
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
+    await pageA.getByText('家族と共有').click();
+    await pageB.getByText('家族と共有').click();
 
     // Device A: owner registers and creates a household.
-    await pageA.getByRole('button', { name: '新規登録' }).click();
+    await pageA.getByRole('button', { name: '新規登録する' }).click();
     await pageA.getByPlaceholder('メールアドレス').fill(`del-owner-${suffix}@example.com`);
     await pageA.getByPlaceholder('パスワード(8文字以上)').fill('password123');
     await pageA.getByRole('button', { name: 'アカウントを作成する' }).click();
-    await expect(pageA.getByText(`del-owner-${suffix}@example.com`)).toBeVisible();
+    await expect(pageA.getByRole('dialog', { name: '家族と共有' }).getByText(`del-owner-${suffix}@example.com`)).toBeVisible();
     await activateSubscription(request, `del-owner-${suffix}@example.com`, 'password123');
     await pageA.reload();
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
+    await pageA.getByText('家族と共有').click();
 
     await pageA.getByPlaceholder('例: 田中家').fill('削除テスト家族');
     await pageA.getByRole('button', { name: '作成', exact: true }).click();
@@ -61,21 +65,23 @@ test.describe('account deletion', () => {
     expect(inviteCode).toBeTruthy();
 
     // Device B: member registers and joins.
-    await pageB.getByRole('button', { name: '新規登録' }).click();
+    await pageB.getByRole('button', { name: '新規登録する' }).click();
     await pageB.getByPlaceholder('メールアドレス').fill(`del-member-${suffix}@example.com`);
     await pageB.getByPlaceholder('パスワード(8文字以上)').fill('password123');
     await pageB.getByRole('button', { name: 'アカウントを作成する' }).click();
-    await expect(pageB.getByText(`del-member-${suffix}@example.com`)).toBeVisible();
+    await expect(pageB.getByRole('dialog', { name: '家族と共有' }).getByText(`del-member-${suffix}@example.com`)).toBeVisible();
     await activateSubscription(request, `del-member-${suffix}@example.com`, 'password123');
     await pageB.reload();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
+    await pageB.getByText('家族と共有').click();
     await pageB.getByPlaceholder('招待コード').fill(inviteCode!);
     await pageB.getByRole('button', { name: '参加', exact: true }).click();
-    await expect(pageB.getByText('削除テスト家族')).toBeVisible();
+    await expect(pageB.getByRole('dialog', { name: '家族と共有' }).getByText('削除テスト家族')).toBeVisible();
 
     // Owner's member list isn't live-updated on join; reload to see the new member.
     await pageA.reload();
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
+    await pageA.getByText('家族と共有').click();
     // Appears both in the member row and in the owner-transfer select's options.
     await expect(pageA.getByText(`del-member-${suffix}@example.com`).first()).toBeVisible();
 
@@ -98,7 +104,7 @@ test.describe('account deletion', () => {
     await pageA.getByLabel('パスワード').fill('password123');
     await pageA.getByLabel('確認のため「削除」と入力してください').fill('削除');
     await pageA.getByRole('button', { name: '完全に削除する' }).click();
-    await expect(pageA.getByPlaceholder('メールアドレス')).toBeVisible();
+    await expect(pageA.getByRole('button', { name: '新規登録する' })).toBeVisible();
 
     await ctxA.close();
     await ctxB.close();

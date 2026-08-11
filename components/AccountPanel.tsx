@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LogIn, UserPlus, LogOut, Users, Copy, Check, Loader2, RefreshCw, AlertTriangle, Eye, ShieldAlert, Trash2, CreditCard } from 'lucide-react';
+import { LogOut, Users, Copy, Check, Loader2, RefreshCw, AlertTriangle, Eye, ShieldAlert, Trash2, CreditCard } from 'lucide-react';
 import { StoredAuth } from '../utils/auth';
 import { Household, HouseholdMember } from '../utils/household';
 import { ApiError } from '../utils/api';
@@ -9,15 +9,13 @@ import { DeleteAccountModal } from './DeleteAccountModal';
 type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 
 interface AccountPanelProps {
-  auth: StoredAuth | null;
+  auth: StoredAuth;
   households: Household[];
   activeHouseholdId: string | null;
   members: HouseholdMember[];
   syncStatus: SyncStatus;
   syncError: string | null;
   subscription: SubscriptionInfo | null;
-  onLogin: (email: string, password: string) => Promise<void>;
-  onRegister: (email: string, password: string) => Promise<void>;
   onLogout: () => void;
   onCreateHousehold: (name: string) => Promise<void>;
   onJoinHousehold: (code: string) => Promise<void>;
@@ -45,8 +43,6 @@ export const AccountPanel: React.FC<AccountPanelProps> = ({
   syncStatus,
   syncError,
   subscription,
-  onLogin,
-  onRegister,
   onLogout,
   onCreateHousehold,
   onJoinHousehold,
@@ -58,9 +54,6 @@ export const AccountPanel: React.FC<AccountPanelProps> = ({
   onPurchase,
   onRestorePurchases,
 }) => {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [householdName, setHouseholdName] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -91,61 +84,6 @@ export const AccountPanel: React.FC<AccountPanelProps> = ({
       setBusy(false);
     }
   };
-
-  if (!auth) {
-    return (
-      <div className="bg-white dark:bg-slate-800 rounded-[32px] p-6 border border-slate-100 dark:border-slate-700 shadow-sm space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-xl flex items-center justify-center">
-            <Users size={20} />
-          </div>
-          <div>
-            <p className="font-black text-slate-800 dark:text-slate-100">家族と共有</p>
-            <p className="text-[10px] text-slate-600 dark:text-slate-500 font-bold">ログインして世帯を作成・参加</p>
-          </div>
-        </div>
-
-        <div className="flex bg-slate-100 dark:bg-slate-700 rounded-xl p-1">
-          <button onClick={() => setMode('login')} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${mode === 'login' ? 'bg-white dark:bg-slate-800 shadow-sm text-blue-700 dark:text-blue-300' : 'text-slate-600 dark:text-slate-500'}`}>ログイン</button>
-          <button onClick={() => setMode('register')} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${mode === 'register' ? 'bg-white dark:bg-slate-800 shadow-sm text-blue-700 dark:text-blue-300' : 'text-slate-600 dark:text-slate-500'}`}>新規登録</button>
-        </div>
-
-        <div className="space-y-2">
-          <input
-            type="email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            placeholder="メールアドレス"
-            className="w-full bg-slate-50 dark:bg-slate-900 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 ring-blue-100 dark:ring-blue-500/20"
-          />
-          <input
-            type="password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            placeholder="パスワード(8文字以上)"
-            className="w-full bg-slate-50 dark:bg-slate-900 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none focus:ring-2 ring-blue-100 dark:ring-blue-500/20"
-          />
-        </div>
-
-        {error && (
-          <div className="flex items-start gap-2 text-red-600">
-            <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-            <p className="text-xs font-bold">{error}</p>
-          </div>
-        )}
-
-        <button
-          disabled={busy || !email || !password}
-          onClick={() => withBusy(() => (mode === 'login' ? onLogin(email, password) : onRegister(email, password)))}
-          aria-label={mode === 'login' ? 'ログインする' : 'アカウントを作成する'}
-          className="w-full py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-2xl font-black text-sm flex items-center justify-center gap-2 disabled:opacity-50 active:scale-95 transition-all"
-        >
-          {busy ? <Loader2 size={18} className="animate-spin" /> : mode === 'login' ? <LogIn size={18} /> : <UserPlus size={18} />}
-          {mode === 'login' ? 'ログイン' : 'アカウント作成'}
-        </button>
-      </div>
-    );
-  }
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-[32px] p-6 border border-slate-100 dark:border-slate-700 shadow-sm space-y-4">

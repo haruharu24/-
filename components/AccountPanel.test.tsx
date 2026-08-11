@@ -16,15 +16,13 @@ const auth: StoredAuth = { token: 'tok', user: { id: 'u1', email: 'alice@example
 const activeSubscription: SubscriptionInfo = { status: 'active', productId: 'family_sharing_monthly', currentPeriodEnd: null };
 
 const baseProps = {
-  auth: null as StoredAuth | null,
+  auth,
   households: [] as Household[],
   activeHouseholdId: null as string | null,
   members: [] as HouseholdMember[],
   syncStatus: 'idle' as const,
   syncError: null as string | null,
   subscription: activeSubscription as SubscriptionInfo | null,
-  onLogin: vi.fn(),
-  onRegister: vi.fn(),
   onLogout: vi.fn(),
   onCreateHousehold: vi.fn(),
   onJoinHousehold: vi.fn(),
@@ -36,57 +34,6 @@ const baseProps = {
   onPurchase: vi.fn(),
   onRestorePurchases: vi.fn(),
 };
-
-describe('AccountPanel (logged out)', () => {
-  it('disables the login button until both fields are filled', async () => {
-    const user = userEvent.setup();
-    render(<AccountPanel {...baseProps} />);
-
-    const submit = screen.getByRole('button', { name: 'ログインする' });
-    expect(submit).toBeDisabled();
-
-    await user.type(screen.getByPlaceholderText('メールアドレス'), 'a@example.com');
-    await user.type(screen.getByPlaceholderText('パスワード(8文字以上)'), 'password123');
-    expect(submit).toBeEnabled();
-  });
-
-  it('calls onLogin with the entered credentials', async () => {
-    const user = userEvent.setup();
-    const onLogin = vi.fn().mockResolvedValue(undefined);
-    render(<AccountPanel {...baseProps} onLogin={onLogin} />);
-
-    await user.type(screen.getByPlaceholderText('メールアドレス'), 'a@example.com');
-    await user.type(screen.getByPlaceholderText('パスワード(8文字以上)'), 'password123');
-    await user.click(screen.getByRole('button', { name: 'ログインする' }));
-
-    expect(onLogin).toHaveBeenCalledWith('a@example.com', 'password123');
-  });
-
-  it('switches to register mode and calls onRegister on submit', async () => {
-    const user = userEvent.setup();
-    const onRegister = vi.fn().mockResolvedValue(undefined);
-    render(<AccountPanel {...baseProps} onRegister={onRegister} />);
-
-    await user.click(screen.getByRole('button', { name: '新規登録' }));
-    await user.type(screen.getByPlaceholderText('メールアドレス'), 'new@example.com');
-    await user.type(screen.getByPlaceholderText('パスワード(8文字以上)'), 'password123');
-    await user.click(screen.getByRole('button', { name: 'アカウントを作成する' }));
-
-    expect(onRegister).toHaveBeenCalledWith('new@example.com', 'password123');
-  });
-
-  it('shows an error message when login fails', async () => {
-    const user = userEvent.setup();
-    const onLogin = vi.fn().mockRejectedValue(new Error('メールアドレスまたはパスワードが違います'));
-    render(<AccountPanel {...baseProps} onLogin={onLogin} />);
-
-    await user.type(screen.getByPlaceholderText('メールアドレス'), 'a@example.com');
-    await user.type(screen.getByPlaceholderText('パスワード(8文字以上)'), 'wrongpass');
-    await user.click(screen.getByRole('button', { name: 'ログインする' }));
-
-    expect(await screen.findByText('メールアドレスまたはパスワードが違います')).toBeInTheDocument();
-  });
-});
 
 describe('AccountPanel (logged in, no household yet)', () => {
   it('creates a household with the entered name', async () => {

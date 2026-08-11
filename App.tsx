@@ -7,7 +7,7 @@ import { CameraModal } from './components/CameraModal';
 import { ScanReviewModal } from './components/ScanReviewModal';
 import { QuickLogSheet } from './components/QuickLogSheet';
 import { InteractionCheckModal } from './components/InteractionCheckModal';
-import { AccountPanel } from './components/AccountPanel';
+import { AccountView } from './components/AccountView';
 import { Medication, MedicationLog, ViewMode, DailyCondition, GlobalActionLog, ReportConfig, ReminderSettings, VitalRecord, MedicalRecord, MedicalContacts } from './types';
 import { UNITS, LABELS } from './constants';
 import { HomeView } from './features/home/HomeView';
@@ -19,7 +19,7 @@ import { MedicalHistoryView } from './features/medicalHistory/MedicalHistoryView
 import { MedicalContactsView } from './features/medicalContacts/MedicalContactsView';
 import { ReminderOverlay } from './components/ReminderOverlay';
 import { OnboardingOverlay } from './components/OnboardingOverlay';
-import { Loader2, RotateCcw, ChevronRight, FileDown, Bell, Clock, AlertTriangle, Download, Upload, ShieldAlert, Moon, Sun, HelpCircle, Activity, Syringe, Phone } from 'lucide-react';
+import { Loader2, RotateCcw, ChevronRight, FileDown, Bell, Clock, AlertTriangle, Download, Upload, ShieldAlert, Moon, Sun, HelpCircle, Activity, Syringe, Phone, Users } from 'lucide-react';
 import { recognizeImages } from './utils/ocrRecognize';
 import { parseOcrTextToMedication } from './utils/ocrParse';
 import { markMedicationTaken } from './utils/medicationActions';
@@ -107,6 +107,7 @@ const App: React.FC = () => {
   const [showVitals, setShowVitals] = useState(false);
   const [showMedicalHistory, setShowMedicalHistory] = useState(false);
   const [showMedicalContacts, setShowMedicalContacts] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
 
   const toggleTheme = () => {
@@ -749,27 +750,22 @@ const App: React.FC = () => {
                 )}
               </div>
 
-              <AccountPanel
-                auth={auth}
-                households={households}
-                activeHouseholdId={activeHouseholdId}
-                members={householdMembers}
-                syncStatus={syncStatus}
-                syncError={syncError}
-                subscription={subscription}
-                onLogin={handleLogin}
-                onRegister={handleRegister}
-                onLogout={handleLogout}
-                onCreateHousehold={handleCreateHousehold}
-                onJoinHousehold={handleJoinHousehold}
-                onSelectHousehold={setActiveHouseholdId}
-                onLeaveHousehold={handleLeaveHousehold}
-                onUpdateMemberRole={handleUpdateMemberRole}
-                onTransferOwnership={handleTransferOwnership}
-                onDeleteAccount={handleDeleteAccount}
-                onPurchase={handlePurchase}
-                onRestorePurchases={handleRestorePurchases}
-              />
+              <button onClick={() => setShowAccount(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-2xl flex items-center justify-center"><Users size={24}/></div>
+                  <div className="text-left">
+                    <p className="text-lg">{t.settings.familySharing}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-500 font-bold">
+                      {(() => {
+                        if (!auth) return t.settings.familySharingDescGuest;
+                        const activeHousehold = households.find(h => h.id === activeHouseholdId);
+                        return activeHousehold ? `${activeHousehold.name}・${householdMembers.length}人` : auth.user.email;
+                      })()}
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
+              </button>
 
               <button onClick={() => setShowVitals(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
                 <div className="flex items-center gap-4">
@@ -901,6 +897,31 @@ const App: React.FC = () => {
           onSave={setMedicalContacts}
           onClose={() => setShowMedicalContacts(false)}
           readOnly={isViewer}
+        />
+      )}
+
+      {showAccount && (
+        <AccountView
+          auth={auth}
+          households={households}
+          activeHouseholdId={activeHouseholdId}
+          members={householdMembers}
+          syncStatus={syncStatus}
+          syncError={syncError}
+          subscription={subscription}
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+          onLogout={handleLogout}
+          onCreateHousehold={handleCreateHousehold}
+          onJoinHousehold={handleJoinHousehold}
+          onSelectHousehold={setActiveHouseholdId}
+          onLeaveHousehold={handleLeaveHousehold}
+          onUpdateMemberRole={handleUpdateMemberRole}
+          onTransferOwnership={handleTransferOwnership}
+          onDeleteAccount={handleDeleteAccount}
+          onPurchase={handlePurchase}
+          onRestorePurchases={handleRestorePurchases}
+          onClose={() => setShowAccount(false)}
         />
       )}
 
