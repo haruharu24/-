@@ -63,6 +63,7 @@ test.describe('accessibility @a11y', () => {
     await pageOwner.reload();
     await pageOwner.getByRole('button', { name: '設定', exact: true }).click();
     await pageOwner.getByRole('button', { name: '家族と共有' }).click();
+    await pageOwner.getByRole('button', { name: /新しい世帯を作る/ }).click();
     await pageOwner.getByPlaceholder('例: 田中家').fill('a11yテスト家族');
     await pageOwner.getByRole('button', { name: '作成', exact: true }).click();
     const inviteText = await pageOwner.getByText(/招待コード:/).innerText();
@@ -77,6 +78,7 @@ test.describe('accessibility @a11y', () => {
     await pageMember.reload();
     await pageMember.getByRole('button', { name: '設定', exact: true }).click();
     await pageMember.getByRole('button', { name: '家族と共有' }).click();
+    await pageMember.getByRole('button', { name: /招待コードで参加/ }).click();
     await pageMember.getByPlaceholder('招待コード').fill(inviteCode!);
     await pageMember.getByRole('button', { name: '参加', exact: true }).click();
     await expect(pageMember.getByRole('dialog', { name: '家族と共有' }).getByText('a11yテスト家族')).toBeVisible();
@@ -116,6 +118,26 @@ test.describe('accessibility @a11y', () => {
     // A freshly registered account has no subscription, so the settings screen
     // shows the paywall card instead of the household create/join forms.
     await expect(page.getByText('家族共有は月額プラン')).toBeVisible();
+
+    const violations = await scan(page);
+    expect(violations, formatViolations(violations)).toEqual([]);
+  });
+
+  test('the household create/join choice screen has no detectable a11y violations', async ({ page, request }) => {
+    const suffix = Date.now();
+    await page.goto('/');
+    await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByRole('button', { name: '家族と共有' }).click();
+    await page.getByRole('button', { name: '新規登録する' }).click();
+    await page.getByPlaceholder('メールアドレス').fill(`a11y-choice-${suffix}@example.com`);
+    await page.getByPlaceholder('パスワード(8文字以上)').fill('password123');
+    await page.getByRole('button', { name: 'アカウントを作成する' }).click();
+    await expect(page.getByRole('dialog', { name: '家族と共有' }).getByText(`a11y-choice-${suffix}@example.com`)).toBeVisible();
+    await activateSubscription(request, `a11y-choice-${suffix}@example.com`, 'password123');
+    await page.reload();
+    await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByRole('button', { name: '家族と共有' }).click();
+    await expect(page.getByRole('button', { name: /新しい世帯を作る/ })).toBeVisible();
 
     const violations = await scan(page);
     expect(violations, formatViolations(violations)).toEqual([]);
@@ -334,8 +356,24 @@ test.describe('accessibility @a11y', () => {
     await page.getByPlaceholder('メールアドレス').fill(`a11y-delete-${Date.now()}@example.com`);
     await page.getByPlaceholder('パスワード(8文字以上)').fill('password123');
     await page.getByRole('button', { name: 'アカウントを作成する' }).click();
+    await page.getByRole('button', { name: 'アカウント設定' }).click();
     await page.getByRole('button', { name: /アカウントを削除/ }).click();
     await expect(page.getByRole('dialog', { name: 'アカウントを削除' })).toBeVisible();
+
+    const violations = await scan(page);
+    expect(violations, formatViolations(violations)).toEqual([]);
+  });
+
+  test('the account settings screen has no detectable a11y violations', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByRole('button', { name: '家族と共有' }).click();
+    await page.getByRole('button', { name: '新規登録する' }).click();
+    await page.getByPlaceholder('メールアドレス').fill(`a11y-account-settings-${Date.now()}@example.com`);
+    await page.getByPlaceholder('パスワード(8文字以上)').fill('password123');
+    await page.getByRole('button', { name: 'アカウントを作成する' }).click();
+    await page.getByRole('button', { name: 'アカウント設定' }).click();
+    await expect(page.getByRole('heading', { name: 'アカウント設定' })).toBeVisible();
 
     const violations = await scan(page);
     expect(violations, formatViolations(violations)).toEqual([]);

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { StoredAuth } from '../utils/auth';
 import { Household, HouseholdMember } from '../utils/household';
 import { SubscriptionInfo } from '../utils/subscription';
 import { AuthFlow } from './AuthFlow';
 import { AccountPanel } from './AccountPanel';
+import { AccountSettingsView } from './AccountSettingsView';
 
 type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 
@@ -53,6 +54,8 @@ export const AccountView: React.FC<AccountViewProps> = ({
   onRestorePurchases,
   onClose,
 }) => {
+  const [showAccountSettings, setShowAccountSettings] = useState(false);
+
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="account-view-title" className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-900 flex flex-col animate-in slide-in-from-bottom duration-300">
       <div className="bg-white dark:bg-slate-800 px-4 py-3 flex items-center justify-between shadow-sm border-b border-slate-200 dark:border-slate-700 safe-top">
@@ -79,15 +82,23 @@ export const AccountView: React.FC<AccountViewProps> = ({
               onLeaveHousehold={onLeaveHousehold}
               onUpdateMemberRole={onUpdateMemberRole}
               onTransferOwnership={onTransferOwnership}
-              onDeleteAccount={onDeleteAccount}
               onPurchase={onPurchase}
               onRestorePurchases={onRestorePurchases}
+              onOpenAccountSettings={() => setShowAccountSettings(true)}
             />
           ) : (
             <AuthFlow onLogin={onLogin} onRegister={onRegister} />
           )}
         </div>
       </div>
+
+      {auth && showAccountSettings && (
+        <AccountSettingsView
+          email={auth.user.email}
+          onDeleteAccount={onDeleteAccount}
+          onClose={() => setShowAccountSettings(false)}
+        />
+      )}
     </div>
   );
 };

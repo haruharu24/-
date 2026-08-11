@@ -14,6 +14,7 @@ test.describe('account deletion', () => {
     await page.getByRole('button', { name: 'アカウントを作成する' }).click();
     await expect(page.getByRole('dialog', { name: '家族と共有' }).getByText(`solo-${suffix}@example.com`)).toBeVisible();
 
+    await page.getByRole('button', { name: 'アカウント設定' }).click();
     await page.getByRole('button', { name: /アカウントを削除/ }).click();
     await expect(page.getByRole('dialog', { name: 'アカウントを削除' })).toBeVisible();
 
@@ -58,6 +59,7 @@ test.describe('account deletion', () => {
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
     await pageA.getByRole('button', { name: '家族と共有' }).click();
 
+    await pageA.getByRole('button', { name: /新しい世帯を作る/ }).click();
     await pageA.getByPlaceholder('例: 田中家').fill('削除テスト家族');
     await pageA.getByRole('button', { name: '作成', exact: true }).click();
     const inviteText = await pageA.getByText(/招待コード:/).innerText();
@@ -74,6 +76,7 @@ test.describe('account deletion', () => {
     await pageB.reload();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
     await pageB.getByRole('button', { name: '家族と共有' }).click();
+    await pageB.getByRole('button', { name: /招待コードで参加/ }).click();
     await pageB.getByPlaceholder('招待コード').fill(inviteCode!);
     await pageB.getByRole('button', { name: '参加', exact: true }).click();
     await expect(pageB.getByRole('dialog', { name: '家族と共有' }).getByText('削除テスト家族')).toBeVisible();
@@ -86,6 +89,7 @@ test.describe('account deletion', () => {
     await expect(pageA.getByText(`del-member-${suffix}@example.com`).first()).toBeVisible();
 
     // The owner is blocked from deleting while another member remains.
+    await pageA.getByRole('button', { name: 'アカウント設定' }).click();
     await pageA.getByRole('button', { name: /アカウントを削除/ }).click();
     await pageA.getByLabel('パスワード').fill('password123');
     await pageA.getByLabel('確認のため「削除」と入力してください').fill('削除');
@@ -93,13 +97,17 @@ test.describe('account deletion', () => {
     await expect(pageA.getByText(/オーナー権限を先に移譲してください/)).toBeVisible();
     await expect(pageA.getByText('ログインする', { exact: true })).not.toBeVisible();
 
-    // Close the modal, transfer ownership, then deletion succeeds.
+    // Close the modal and the account settings screen (it sits on top of the
+    // household screen where the owner-transfer control lives), then transfer
+    // ownership and retry the deletion.
     await pageA.getByRole('button', { name: '閉じる' }).click();
+    await pageA.getByRole('dialog', { name: 'アカウント設定' }).getByLabel('戻る').click();
     await pageA.getByLabel('移譲先のメンバー').selectOption({ label: `del-member-${suffix}@example.com` });
     pageA.once('dialog', dialog => dialog.accept());
     await pageA.getByRole('button', { name: '移譲' }).click();
     await expect(pageA.getByText('編集者', { exact: true })).toBeVisible();
 
+    await pageA.getByRole('button', { name: 'アカウント設定' }).click();
     await pageA.getByRole('button', { name: /アカウントを削除/ }).click();
     await pageA.getByLabel('パスワード').fill('password123');
     await pageA.getByLabel('確認のため「削除」と入力してください').fill('削除');

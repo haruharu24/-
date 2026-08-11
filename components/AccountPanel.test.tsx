@@ -30,17 +30,27 @@ const baseProps = {
   onLeaveHousehold: vi.fn(),
   onUpdateMemberRole: vi.fn(),
   onTransferOwnership: vi.fn(),
-  onDeleteAccount: vi.fn(),
   onPurchase: vi.fn(),
   onRestorePurchases: vi.fn(),
+  onOpenAccountSettings: vi.fn(),
 };
 
 describe('AccountPanel (logged in, no household yet)', () => {
+  it('shows a create/join choice before either form is visible', () => {
+    render(<AccountPanel {...baseProps} auth={auth} />);
+
+    expect(screen.getByRole('button', { name: /新しい世帯を作る/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /招待コードで参加/ })).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('例: 田中家')).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('招待コード')).not.toBeInTheDocument();
+  });
+
   it('creates a household with the entered name', async () => {
     const user = userEvent.setup();
     const onCreateHousehold = vi.fn().mockResolvedValue(undefined);
     render(<AccountPanel {...baseProps} auth={auth} onCreateHousehold={onCreateHousehold} />);
 
+    await user.click(screen.getByRole('button', { name: /新しい世帯を作る/ }));
     await user.type(screen.getByPlaceholderText('例: 田中家'), 'テスト家族');
     await user.click(screen.getByRole('button', { name: '作成' }));
 
@@ -52,10 +62,31 @@ describe('AccountPanel (logged in, no household yet)', () => {
     const onJoinHousehold = vi.fn().mockResolvedValue(undefined);
     render(<AccountPanel {...baseProps} auth={auth} onJoinHousehold={onJoinHousehold} />);
 
+    await user.click(screen.getByRole('button', { name: /招待コードで参加/ }));
     await user.type(screen.getByPlaceholderText('招待コード'), 'ABCD1234');
     await user.click(screen.getByRole('button', { name: '参加' }));
 
     expect(onJoinHousehold).toHaveBeenCalledWith('ABCD1234');
+  });
+
+  it('returns to the choice screen via the back button', async () => {
+    const user = userEvent.setup();
+    render(<AccountPanel {...baseProps} auth={auth} />);
+
+    await user.click(screen.getByRole('button', { name: /新しい世帯を作る/ }));
+    expect(screen.getByPlaceholderText('例: 田中家')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /戻る/ }));
+    expect(screen.getByRole('button', { name: /新しい世帯を作る/ })).toBeInTheDocument();
+  });
+
+  it('calls onOpenAccountSettings when the settings icon is clicked', async () => {
+    const user = userEvent.setup();
+    const onOpenAccountSettings = vi.fn();
+    render(<AccountPanel {...baseProps} auth={auth} onOpenAccountSettings={onOpenAccountSettings} />);
+
+    await user.click(screen.getByRole('button', { name: 'アカウント設定' }));
+    expect(onOpenAccountSettings).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -70,11 +101,11 @@ describe('AccountPanel (subscription paywall)', () => {
     expect(screen.queryByPlaceholderText('招待コード')).not.toBeInTheDocument();
   });
 
-  it('treats grace_period as entitled and shows the create/join forms', () => {
+  it('treats grace_period as entitled and shows the create/join choice', () => {
     render(<AccountPanel {...baseProps} auth={auth} subscription={{ status: 'grace_period', productId: null, currentPeriodEnd: null }} />);
 
     expect(screen.queryByText('家族共有は月額プラン')).not.toBeInTheDocument();
-    expect(screen.getByPlaceholderText('例: 田中家')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /新しい世帯を作る/ })).toBeInTheDocument();
   });
 
   it('calls onPurchase when the purchase button is clicked', async () => {
@@ -102,6 +133,7 @@ describe('AccountPanel (subscription paywall)', () => {
     const onCreateHousehold = vi.fn().mockRejectedValue(err);
     render(<AccountPanel {...baseProps} auth={auth} subscription={activeSubscription} onCreateHousehold={onCreateHousehold} />);
 
+    await user.click(screen.getByRole('button', { name: /新しい世帯を作る/ }));
     await user.type(screen.getByPlaceholderText('例: 田中家'), 'テスト家族');
     await user.click(screen.getByRole('button', { name: '作成' }));
 
@@ -198,49 +230,3 @@ describe('AccountPanel (logged in, active household)', () => {
   });
 });
 
-describe('AccountPanel (account deletion)', () => {
-  it('opens the delete-account modal and requires both password and the confirm word before submitting', async () => {
-    const user = userEvent.setup();
-    render(<AccountPanel {...baseProps} auth={auth} />);
-
-    await user.click(screen.getByRole('button', { name: /アカウントを削除/ }));
-    const submit = screen.getByRole('button', { name: '完全に削除する' });
-    expect(submit).toBeDisabled();
-
-    await user.type(screen.getByLabelText('パスワード'), 'password123');
-    expect(submit).toBeDisabled(); // confirm word not yet typed
-
-    await user.type(screen.getByLabelText('確認のため「削除」と入力してください'), '削除');
-    expect(submit).toBeEnabled();
-  });
-
-  it('calls onDeleteAccount with the entered password', async () => {
-    const user = userEvent.setup();
-    const onDeleteAccount = vi.fn().mockResolvedValue(undefined);
-    render(<AccountPanel {...baseProps} auth={auth} onDeleteAccount={onDeleteAccount} />);
-
-    await user.click(screen.getByRole('button', { name: /アカウントを削除/ }));
-    await user.type(screen.getByLabelText('パスワード'), 'password123');
-    await user.type(screen.getByLabelText('確認のため「削除」と入力してください'), '削除');
-    await user.click(screen.getByRole('button', { name: '完全に削除する' }));
-
-    expect(onDeleteAccount).toHaveBeenCalledWith('password123');
-  });
-
-  it('shows the server error, including blocking household names, when deletion is refused', async () => {
-    const user = userEvent.setup();
-    const apiError = Object.assign(new Error('先に権限を移譲してください'), {
-      data: { households: [{ id: 'h1', name: 'テスト家族' }] },
-    });
-    const onDeleteAccount = vi.fn().mockRejectedValue(apiError);
-    render(<AccountPanel {...baseProps} auth={auth} onDeleteAccount={onDeleteAccount} />);
-
-    await user.click(screen.getByRole('button', { name: /アカウントを削除/ }));
-    await user.type(screen.getByLabelText('パスワード'), 'password123');
-    await user.type(screen.getByLabelText('確認のため「削除」と入力してください'), '削除');
-    await user.click(screen.getByRole('button', { name: '完全に削除する' }));
-
-    expect(await screen.findByText(/先に権限を移譲してください/)).toBeInTheDocument();
-    expect(screen.getByText(/テスト家族/)).toBeInTheDocument();
-  });
-});

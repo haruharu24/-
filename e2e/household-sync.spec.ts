@@ -33,6 +33,7 @@ test.describe('family sharing (household sync)', () => {
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
     await pageA.getByRole('button', { name: '家族と共有' }).click();
 
+    await pageA.getByRole('button', { name: /新しい世帯を作る/ }).click();
     await pageA.getByPlaceholder('例: 田中家').fill('E2E家族');
     await pageA.getByRole('button', { name: '作成', exact: true }).click();
 
@@ -51,6 +52,7 @@ test.describe('family sharing (household sync)', () => {
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
     await pageB.getByRole('button', { name: '家族と共有' }).click();
 
+    await pageB.getByRole('button', { name: /招待コードで参加/ }).click();
     await pageB.getByPlaceholder('招待コード').fill(inviteCode!);
     await pageB.getByRole('button', { name: '参加', exact: true }).click();
     await expect(pageB.getByRole('dialog', { name: '家族と共有' }).getByText('E2E家族')).toBeVisible();

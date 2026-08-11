@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { LogOut, Users, Copy, Check, Loader2, RefreshCw, AlertTriangle, Eye, ShieldAlert, Trash2, CreditCard } from 'lucide-react';
+import { LogOut, Settings, Users, Copy, Check, Loader2, RefreshCw, AlertTriangle, Eye, ShieldAlert, CreditCard, Plus, KeyRound, ChevronLeft } from 'lucide-react';
 import { StoredAuth } from '../utils/auth';
 import { Household, HouseholdMember } from '../utils/household';
 import { ApiError } from '../utils/api';
 import { SubscriptionInfo, isSubscriptionActive } from '../utils/subscription';
-import { DeleteAccountModal } from './DeleteAccountModal';
 
 type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 
@@ -23,9 +22,9 @@ interface AccountPanelProps {
   onLeaveHousehold: () => Promise<void>;
   onUpdateMemberRole: (userId: string, role: 'editor' | 'viewer') => Promise<void>;
   onTransferOwnership: (userId: string) => Promise<void>;
-  onDeleteAccount: (password: string) => Promise<void>;
   onPurchase: () => Promise<void>;
   onRestorePurchases: () => Promise<void>;
+  onOpenAccountSettings: () => void;
 }
 
 const SYNC_LABEL: Record<SyncStatus, string> = {
@@ -50,9 +49,9 @@ export const AccountPanel: React.FC<AccountPanelProps> = ({
   onLeaveHousehold,
   onUpdateMemberRole,
   onTransferOwnership,
-  onDeleteAccount,
   onPurchase,
   onRestorePurchases,
+  onOpenAccountSettings,
 }) => {
   const [householdName, setHouseholdName] = useState('');
   const [inviteCode, setInviteCode] = useState('');
@@ -63,7 +62,7 @@ export const AccountPanel: React.FC<AccountPanelProps> = ({
   const [subscriptionRequiredFallback, setSubscriptionRequiredFallback] = useState(false);
   const [copied, setCopied] = useState(false);
   const [transferTargetId, setTransferTargetId] = useState('');
-  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+  const [householdMode, setHouseholdMode] = useState<'choice' | 'create' | 'join'>('choice');
 
   const activeHousehold = households.find(h => h.id === activeHouseholdId) || null;
   const needsPaywall = subscriptionRequiredFallback || !isSubscriptionActive(subscription?.status);
@@ -102,9 +101,14 @@ export const AccountPanel: React.FC<AccountPanelProps> = ({
             )}
           </div>
         </div>
-        <button onClick={onLogout} aria-label="ログアウト" className="p-2 text-slate-600 dark:text-slate-500 active:scale-90 transition-transform">
-          <LogOut size={18} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button onClick={onOpenAccountSettings} aria-label="アカウント設定" className="p-2 text-slate-600 dark:text-slate-500 active:scale-90 transition-transform">
+            <Settings size={18} />
+          </button>
+          <button onClick={onLogout} aria-label="ログアウト" className="p-2 text-slate-600 dark:text-slate-500 active:scale-90 transition-transform">
+            <LogOut size={18} />
+          </button>
+        </div>
       </div>
 
       {syncError && (
@@ -263,67 +267,81 @@ export const AccountPanel: React.FC<AccountPanelProps> = ({
               </button>
               {error && <p className="text-xs font-bold text-red-600">{error}</p>}
             </div>
-          ) : (
-            <>
-              <div className="space-y-2">
-                <p className="text-[10px] font-black text-slate-600 dark:text-slate-500 uppercase tracking-widest">新しい世帯を作る</p>
-                <div className="flex gap-2">
-                  <input
-                    value={householdName}
-                    onChange={e => setHouseholdName(e.target.value)}
-                    placeholder="例: 田中家"
-                    className="flex-1 bg-slate-50 dark:bg-slate-900 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none"
-                  />
-                  <button
-                    disabled={busy || !householdName}
-                    onClick={() => withBusy(async () => { await onCreateHousehold(householdName); setHouseholdName(''); })}
-                    className="px-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-black text-xs disabled:opacity-50"
-                  >
-                    作成
-                  </button>
-                </div>
+          ) : householdMode === 'choice' ? (
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => setHouseholdMode('create')}
+                className="w-full py-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-2xl font-black text-sm flex items-center justify-center gap-2 active:scale-95 transition-all"
+              >
+                <Plus size={18} /> 新しい世帯を作る
+              </button>
+              <button
+                type="button"
+                onClick={() => setHouseholdMode('join')}
+                className="w-full py-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-2xl font-black text-sm flex items-center justify-center gap-2 active:scale-95 transition-all"
+              >
+                <KeyRound size={18} /> 招待コードで参加
+              </button>
+            </div>
+          ) : householdMode === 'create' ? (
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => { setHouseholdMode('choice'); setError(null); }}
+                className="flex items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-500"
+              >
+                <ChevronLeft size={16} /> 戻る
+              </button>
+              <p className="text-[10px] font-black text-slate-600 dark:text-slate-500 uppercase tracking-widest">新しい世帯を作る</p>
+              <div className="flex gap-2">
+                <input
+                  value={householdName}
+                  onChange={e => setHouseholdName(e.target.value)}
+                  placeholder="例: 田中家"
+                  className="flex-1 bg-slate-50 dark:bg-slate-900 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none"
+                />
+                <button
+                  disabled={busy || !householdName}
+                  onClick={() => withBusy(async () => { await onCreateHousehold(householdName); setHouseholdName(''); })}
+                  className="px-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-black text-xs disabled:opacity-50"
+                >
+                  作成
+                </button>
               </div>
-
-              <div className="space-y-2">
-                <p className="text-[10px] font-black text-slate-600 dark:text-slate-500 uppercase tracking-widest">招待コードで参加</p>
-                <div className="flex gap-2">
-                  <input
-                    value={inviteCode}
-                    onChange={e => setInviteCode(e.target.value.toUpperCase())}
-                    placeholder="招待コード"
-                    className="flex-1 bg-slate-50 dark:bg-slate-900 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none uppercase"
-                  />
-                  <button
-                    disabled={busy || !inviteCode}
-                    onClick={() => withBusy(async () => { await onJoinHousehold(inviteCode); setInviteCode(''); })}
-                    className="px-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-black text-xs disabled:opacity-50"
-                  >
-                    参加
-                  </button>
-                </div>
-              </div>
-
               {error && <p className="text-xs font-bold text-red-600">{error}</p>}
-            </>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => { setHouseholdMode('choice'); setError(null); }}
+                className="flex items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-500"
+              >
+                <ChevronLeft size={16} /> 戻る
+              </button>
+              <p className="text-[10px] font-black text-slate-600 dark:text-slate-500 uppercase tracking-widest">招待コードで参加</p>
+              <div className="flex gap-2">
+                <input
+                  value={inviteCode}
+                  onChange={e => setInviteCode(e.target.value.toUpperCase())}
+                  placeholder="招待コード"
+                  className="flex-1 bg-slate-50 dark:bg-slate-900 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 dark:text-slate-100 outline-none uppercase"
+                />
+                <button
+                  disabled={busy || !inviteCode}
+                  onClick={() => withBusy(async () => { await onJoinHousehold(inviteCode); setInviteCode(''); })}
+                  className="px-4 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-black text-xs disabled:opacity-50"
+                >
+                  参加
+                </button>
+              </div>
+              {error && <p className="text-xs font-bold text-red-600">{error}</p>}
+            </div>
           )}
         </div>
       )}
 
-      <div className="pt-2 border-t border-slate-50 dark:border-slate-800">
-        <button
-          onClick={() => setShowDeleteAccount(true)}
-          className="w-full py-3 text-red-600 font-bold text-xs flex items-center justify-center gap-1.5"
-        >
-          <Trash2 size={14} /> アカウントを削除
-        </button>
-      </div>
-
-      {showDeleteAccount && (
-        <DeleteAccountModal
-          onConfirm={onDeleteAccount}
-          onClose={() => setShowDeleteAccount(false)}
-        />
-      )}
     </div>
   );
 };
