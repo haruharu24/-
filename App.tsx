@@ -609,7 +609,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-100 dark:bg-slate-800 min-h-screen max-w-md mx-auto shadow-2xl flex flex-col relative overflow-hidden">
+    <div className="bg-slate-100 dark:bg-slate-800 h-dvh max-w-md mx-auto shadow-2xl flex flex-col relative overflow-hidden">
       <main className="flex-1 overflow-hidden relative">
         {view === 'home' && (
           <HomeView
