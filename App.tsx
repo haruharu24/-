@@ -8,6 +8,7 @@ import { ScanReviewModal } from './components/ScanReviewModal';
 import { QuickLogSheet } from './components/QuickLogSheet';
 import { AccountView } from './components/AccountView';
 import { ContactFormView } from './components/ContactFormView';
+import { ScreenHeader } from './components/ScreenHeader';
 import { Medication, MedicationLog, ViewMode, DailyCondition, GlobalActionLog, ReportConfig, ReminderSettings, VitalRecord, MedicalRecord, MedicalContacts } from './types';
 import { UNITS, LABELS } from './constants';
 import { HomeView } from './features/home/HomeView';
@@ -19,7 +20,7 @@ import { MedicalHistoryView } from './features/medicalHistory/MedicalHistoryView
 import { MedicalContactsView } from './features/medicalContacts/MedicalContactsView';
 import { ReminderOverlay } from './components/ReminderOverlay';
 import { OnboardingOverlay } from './components/OnboardingOverlay';
-import { Loader2, RotateCcw, ChevronRight, ChevronLeft, FileDown, Bell, Clock, AlertTriangle, Download, Upload, Moon, Sun, HelpCircle, Activity, Syringe, Phone, Users, Settings, Stethoscope, Database, Mail } from 'lucide-react';
+import { Loader2, RotateCcw, ChevronRight, FileDown, Bell, Clock, AlertTriangle, Download, Upload, Moon, Sun, HelpCircle, Activity, Syringe, Phone, Users, Settings, Stethoscope, Database, Mail } from 'lucide-react';
 import { recognizeImages } from './utils/ocrRecognize';
 import { parseOcrTextToMedication } from './utils/ocrParse';
 import { markMedicationTaken } from './utils/medicationActions';
@@ -804,16 +805,16 @@ const App: React.FC = () => {
 
       {settingsCategory && (
         <div role="dialog" aria-modal="true" aria-labelledby="settings-category-title" className="fixed inset-0 z-40 bg-slate-50 dark:bg-slate-900 flex flex-col animate-in slide-in-from-bottom duration-300">
-          <div className="bg-white dark:bg-slate-800 px-4 py-3 flex items-center justify-between shadow-sm border-b border-slate-200 dark:border-slate-700 safe-top">
-            <button onClick={() => setSettingsCategory(null)} aria-label="戻る" className="p-2 -ml-2 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full transition-colors"><ChevronLeft size={24} /></button>
-            <h2 id="settings-category-title" className="text-sm font-black text-slate-800 dark:text-slate-100 tracking-tight">
-              {settingsCategory === 'general' && t.settings.sectionGeneral}
-              {settingsCategory === 'notifications' && t.settings.sectionNotifications}
-              {settingsCategory === 'health' && t.settings.sectionHealth}
-              {settingsCategory === 'data' && t.settings.sectionData}
-            </h2>
-            <div className="w-10" />
-          </div>
+          <ScreenHeader
+            title={
+              settingsCategory === 'general' ? t.settings.sectionGeneral :
+              settingsCategory === 'notifications' ? t.settings.sectionNotifications :
+              settingsCategory === 'health' ? t.settings.sectionHealth :
+              t.settings.sectionData
+            }
+            onBack={() => setSettingsCategory(null)}
+            titleId="settings-category-title"
+          />
 
           <div className="flex-1 overflow-y-auto p-4 pb-32">
             <div className="max-w-md mx-auto space-y-4">

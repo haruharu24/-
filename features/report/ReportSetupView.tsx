@@ -1,7 +1,8 @@
 
 import React from 'react';
-import { ChevronLeft, FileDown, CheckSquare, Square, Pill, Smile, History, Activity, Syringe, Phone } from 'lucide-react';
+import { FileDown, CheckSquare, Square, Pill, Smile, History, Activity, Syringe, Phone } from 'lucide-react';
 import { ReportConfig } from '../../types';
+import { ScreenHeader } from '../../components/ScreenHeader';
 
 interface ReportSetupViewProps {
   config: ReportConfig;
@@ -13,11 +14,7 @@ interface ReportSetupViewProps {
 export const ReportSetupView: React.FC<ReportSetupViewProps> = ({ config, setConfig, onBack, onGenerate }) => {
   return (
     <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-900 animate-in slide-in-from-right duration-300">
-      <div className="bg-white dark:bg-slate-800 py-4 safe-top border-b flex items-center px-4">
-        <button onClick={onBack} aria-label="戻る" className="p-2 text-slate-600 dark:text-slate-300"><ChevronLeft size={24}/></button>
-        <h1 className="flex-1 text-center font-black text-slate-800 dark:text-slate-100">レポート設定</h1>
-        <div className="w-10"></div>
-      </div>
+      <ScreenHeader title="レポート設定" onBack={onBack} headingLevel="h1" />
       
       <div className="flex-1 overflow-y-auto p-6 space-y-8">
         <section className="space-y-4">

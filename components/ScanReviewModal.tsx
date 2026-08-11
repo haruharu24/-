@@ -1,8 +1,9 @@
 
 import React, { useState } from 'react';
-import { ChevronLeft, Trash2, Pill, ChevronDown, Check } from 'lucide-react';
+import { Trash2, Pill, ChevronDown, Check } from 'lucide-react';
 import { Medication, UnitType, LabelType } from '../types';
 import { UNITS, LABELS } from '../constants';
+import { ScreenHeader } from './ScreenHeader';
 
 interface ScanReviewModalProps {
   drafts: Medication[];
@@ -28,14 +29,12 @@ export const ScanReviewModal: React.FC<ScanReviewModalProps> = ({ drafts, onConf
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="scan-review-title" className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-900 flex flex-col animate-in slide-in-from-bottom duration-300">
-      <div className="bg-white dark:bg-slate-800 px-4 py-3 flex items-center justify-between shadow-sm border-b border-slate-200 dark:border-slate-700 safe-top">
-        <button onClick={onCancel} aria-label="戻る" className="p-2 -ml-2 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full transition-colors"><ChevronLeft size={24} /></button>
-        <div className="flex flex-col items-center">
-          <h2 id="scan-review-title" className="text-sm font-black text-slate-800 dark:text-slate-100 tracking-tight">スキャン結果を確認</h2>
-          <span className="text-[10px] text-slate-500 dark:text-slate-500 font-bold uppercase">{items.length}件</span>
-        </div>
-        <div className="w-10"></div>
-      </div>
+      <ScreenHeader
+        title="スキャン結果を確認"
+        onBack={onCancel}
+        titleId="scan-review-title"
+        subtitle={<span className="text-[10px] text-slate-500 dark:text-slate-500 font-bold uppercase">{items.length}件</span>}
+      />
 
       <div className="flex-1 overflow-y-auto p-4 pb-[calc(8rem+env(safe-area-inset-bottom))]">
         <div className="max-w-md mx-auto space-y-4">

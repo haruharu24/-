@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ChevronLeft, Send, Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Send, Loader2, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { submitContactForm } from '../utils/contact';
+import { ScreenHeader } from './ScreenHeader';
 
 interface ContactFormViewProps {
   onClose: () => void;
@@ -29,11 +30,7 @@ export const ContactFormView: React.FC<ContactFormViewProps> = ({ onClose }) => 
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="contact-form-title" className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-900 flex flex-col animate-in slide-in-from-bottom duration-300">
-      <div className="bg-white dark:bg-slate-800 px-4 py-3 flex items-center justify-between shadow-sm border-b border-slate-200 dark:border-slate-700 safe-top">
-        <button onClick={onClose} aria-label="戻る" className="p-2 -ml-2 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full transition-colors"><ChevronLeft size={24} /></button>
-        <h2 id="contact-form-title" className="text-sm font-black text-slate-800 dark:text-slate-100 tracking-tight">お問い合わせ</h2>
-        <div className="w-10" />
-      </div>
+      <ScreenHeader title="お問い合わせ" onBack={onClose} titleId="contact-form-title" />
 
       <div className="flex-1 overflow-y-auto p-4 pb-32">
         <div className="max-w-md mx-auto space-y-4">

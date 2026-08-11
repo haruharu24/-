@@ -1,10 +1,11 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Check, ChevronLeft, Trash2, Pill, Clock, X, ChevronDown, History, Calendar as CalendarIcon, Package, FolderOpen } from 'lucide-react';
+import { Check, Trash2, Pill, Clock, X, ChevronDown, History, Calendar as CalendarIcon, Package, FolderOpen } from 'lucide-react';
 import { Medication, UnitType, LabelType } from '../types';
 import { UNITS, LABELS } from '../constants';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
+import { ScreenHeader } from './ScreenHeader';
 
 interface MedicationFormProps {
   initialData?: Medication;
@@ -117,14 +118,12 @@ export const MedicationForm: React.FC<MedicationFormProps> = ({ initialData, onS
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="medication-form-title" className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-900 flex flex-col animate-in slide-in-from-bottom duration-300">
-      <div className="bg-white dark:bg-slate-800 px-4 py-3 flex items-center justify-between shadow-sm border-b border-slate-200 dark:border-slate-700 safe-top">
-        <button onClick={onCancel} aria-label="戻る" className="p-2 -ml-2 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full transition-colors"><ChevronLeft size={24} /></button>
-        <div className="flex flex-col items-center">
-          <h2 id="medication-form-title" className="text-sm font-black text-slate-800 dark:text-slate-100 tracking-tight">{isFolder ? (isNew ? 'グループを作成' : 'グループの編集') : (isNew ? 'お薬を追加' : 'お薬の編集')}</h2>
-          {isFolder && <span className="text-[10px] text-slate-500 dark:text-slate-500 font-bold uppercase">{initialData?.folderType === 'one-pack' ? '一包化' : '服用グループ'}</span>}
-        </div>
-        <div className="w-10"></div> 
-      </div>
+      <ScreenHeader
+        title={isFolder ? (isNew ? 'グループを作成' : 'グループの編集') : (isNew ? 'お薬を追加' : 'お薬の編集')}
+        onBack={onCancel}
+        titleId="medication-form-title"
+        subtitle={isFolder && <span className="text-[10px] text-slate-500 dark:text-slate-500 font-bold uppercase">{initialData?.folderType === 'one-pack' ? '一包化' : '服用グループ'}</span>}
+      />
 
       {/* pb-48 needs to win over .safe-bottom's own padding-bottom (both set that
           property; .safe-bottom's CSS happens to cascade after utilities), so the
