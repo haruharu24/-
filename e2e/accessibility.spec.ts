@@ -51,8 +51,8 @@ test.describe('accessibility @a11y', () => {
     await pageMember.goto('/');
     await pageOwner.getByRole('button', { name: '設定', exact: true }).click();
     await pageMember.getByRole('button', { name: '設定', exact: true }).click();
-    await pageOwner.getByText('家族と共有').click();
-    await pageMember.getByText('家族と共有').click();
+    await pageOwner.getByRole('button', { name: '家族と共有' }).click();
+    await pageMember.getByRole('button', { name: '家族と共有' }).click();
 
     await pageOwner.getByRole('button', { name: '新規登録する' }).click();
     await pageOwner.getByPlaceholder('メールアドレス').fill(`a11y-owner-${suffix}@example.com`);
@@ -62,7 +62,7 @@ test.describe('accessibility @a11y', () => {
     await activateSubscription(request, `a11y-owner-${suffix}@example.com`, 'password123');
     await pageOwner.reload();
     await pageOwner.getByRole('button', { name: '設定', exact: true }).click();
-    await pageOwner.getByText('家族と共有').click();
+    await pageOwner.getByRole('button', { name: '家族と共有' }).click();
     await pageOwner.getByPlaceholder('例: 田中家').fill('a11yテスト家族');
     await pageOwner.getByRole('button', { name: '作成', exact: true }).click();
     const inviteText = await pageOwner.getByText(/招待コード:/).innerText();
@@ -76,14 +76,14 @@ test.describe('accessibility @a11y', () => {
     await activateSubscription(request, `a11y-member-${suffix}@example.com`, 'password123');
     await pageMember.reload();
     await pageMember.getByRole('button', { name: '設定', exact: true }).click();
-    await pageMember.getByText('家族と共有').click();
+    await pageMember.getByRole('button', { name: '家族と共有' }).click();
     await pageMember.getByPlaceholder('招待コード').fill(inviteCode!);
     await pageMember.getByRole('button', { name: '参加', exact: true }).click();
     await expect(pageMember.getByRole('dialog', { name: '家族と共有' }).getByText('a11yテスト家族')).toBeVisible();
 
     await pageOwner.reload();
     await pageOwner.getByRole('button', { name: '設定', exact: true }).click();
-    await pageOwner.getByText('家族と共有').click();
+    await pageOwner.getByRole('button', { name: '家族と共有' }).click();
     await expect(pageOwner.getByLabel('移譲先のメンバー')).toBeVisible();
 
     const violations = await scan(pageOwner);
@@ -96,7 +96,7 @@ test.describe('accessibility @a11y', () => {
   test('the family-sharing entry screen (login/register choice) has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
-    await page.getByText('家族と共有').click();
+    await page.getByRole('button', { name: '家族と共有' }).click();
     await expect(page.getByRole('button', { name: '新規登録する' })).toBeVisible();
 
     const violations = await scan(page);
@@ -107,7 +107,7 @@ test.describe('accessibility @a11y', () => {
     const suffix = Date.now();
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
-    await page.getByText('家族と共有').click();
+    await page.getByRole('button', { name: '家族と共有' }).click();
     await page.getByRole('button', { name: '新規登録する' }).click();
     await page.getByPlaceholder('メールアドレス').fill(`a11y-paywall-${suffix}@example.com`);
     await page.getByPlaceholder('パスワード(8文字以上)').fill('password123');
@@ -288,7 +288,7 @@ test.describe('accessibility @a11y', () => {
   test('the delete-account confirmation modal has no detectable a11y violations', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
-    await page.getByText('家族と共有').click();
+    await page.getByRole('button', { name: '家族と共有' }).click();
     await page.getByRole('button', { name: '新規登録する' }).click();
     await page.getByPlaceholder('メールアドレス').fill(`a11y-delete-${Date.now()}@example.com`);
     await page.getByPlaceholder('パスワード(8文字以上)').fill('password123');

@@ -16,8 +16,8 @@ test.describe('family sharing: view-only (viewer) role', () => {
     await pageB.goto('/');
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
-    await pageA.getByText('家族と共有').click();
-    await pageB.getByText('家族と共有').click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
 
     // Device A: owner registers and creates a household.
     await pageA.getByRole('button', { name: '新規登録する' }).click();
@@ -28,7 +28,7 @@ test.describe('family sharing: view-only (viewer) role', () => {
     await activateSubscription(request, `owner-${suffix}@example.com`, 'password123');
     await pageA.reload();
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
-    await pageA.getByText('家族と共有').click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
 
     await pageA.getByPlaceholder('例: 田中家').fill('権限テスト家族');
     await pageA.getByRole('button', { name: '作成', exact: true }).click();
@@ -46,7 +46,7 @@ test.describe('family sharing: view-only (viewer) role', () => {
     await activateSubscription(request, `viewer-${suffix}@example.com`, 'password123');
     await pageB.reload();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
-    await pageB.getByText('家族と共有').click();
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
 
     await pageB.getByPlaceholder('招待コード').fill(inviteCode!);
     await pageB.getByRole('button', { name: '参加', exact: true }).click();
@@ -61,13 +61,13 @@ test.describe('family sharing: view-only (viewer) role', () => {
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
     // Stay on the family-sharing page so the WebSocket-driven role-change notice
     // (asserted below) has somewhere to render into.
-    await pageB.getByText('家族と共有').click();
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
 
     // Owner demotes the member to viewer. The member list isn't live-updated when
     // someone else joins, so reload to pick up the new member first.
     await pageA.reload();
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
-    await pageA.getByText('家族と共有').click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
     // Appears both in the member row and in the owner-transfer select's options.
     await expect(pageA.getByText(`viewer-${suffix}@example.com`).first()).toBeVisible();
     await pageA.getByRole('button', { name: '閲覧のみ' }).click();

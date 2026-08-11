@@ -32,6 +32,11 @@ const ja = {
   },
   settings: {
     title: '設定',
+    sectionGeneral: '一般',
+    sectionNotifications: '通知',
+    sectionFamily: '家族と共有',
+    sectionHealth: '健康記録',
+    sectionData: 'データ管理',
     language: '言語',
     darkMode: 'ダークモード',
     darkModeDesc: '画面の配色を切り替え',
@@ -102,6 +107,11 @@ const en: typeof ja = {
   },
   settings: {
     title: 'Settings',
+    sectionGeneral: 'General',
+    sectionNotifications: 'Notifications',
+    sectionFamily: 'Family Sharing',
+    sectionHealth: 'Health Records',
+    sectionData: 'Data Management',
     language: 'Language',
     darkMode: 'Dark mode',
     darkModeDesc: 'Switch the screen color scheme',

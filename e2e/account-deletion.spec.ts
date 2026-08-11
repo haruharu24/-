@@ -6,7 +6,7 @@ test.describe('account deletion', () => {
     const suffix = Date.now();
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
-    await page.getByText('家族と共有').click();
+    await page.getByRole('button', { name: '家族と共有' }).click();
 
     await page.getByRole('button', { name: '新規登録する' }).click();
     await page.getByPlaceholder('メールアドレス').fill(`solo-${suffix}@example.com`);
@@ -44,8 +44,8 @@ test.describe('account deletion', () => {
     await pageB.goto('/');
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
-    await pageA.getByText('家族と共有').click();
-    await pageB.getByText('家族と共有').click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
 
     // Device A: owner registers and creates a household.
     await pageA.getByRole('button', { name: '新規登録する' }).click();
@@ -56,7 +56,7 @@ test.describe('account deletion', () => {
     await activateSubscription(request, `del-owner-${suffix}@example.com`, 'password123');
     await pageA.reload();
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
-    await pageA.getByText('家族と共有').click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
 
     await pageA.getByPlaceholder('例: 田中家').fill('削除テスト家族');
     await pageA.getByRole('button', { name: '作成', exact: true }).click();
@@ -73,7 +73,7 @@ test.describe('account deletion', () => {
     await activateSubscription(request, `del-member-${suffix}@example.com`, 'password123');
     await pageB.reload();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
-    await pageB.getByText('家族と共有').click();
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
     await pageB.getByPlaceholder('招待コード').fill(inviteCode!);
     await pageB.getByRole('button', { name: '参加', exact: true }).click();
     await expect(pageB.getByRole('dialog', { name: '家族と共有' }).getByText('削除テスト家族')).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('account deletion', () => {
     // Owner's member list isn't live-updated on join; reload to see the new member.
     await pageA.reload();
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
-    await pageA.getByText('家族と共有').click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
     // Appears both in the member row and in the owner-transfer select's options.
     await expect(pageA.getByText(`del-member-${suffix}@example.com`).first()).toBeVisible();
 
