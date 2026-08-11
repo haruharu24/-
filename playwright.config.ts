@@ -66,7 +66,6 @@ export default defineConfig({
       port: APP_PORT,
       reuseExistingServer: !process.env.CI,
       env: {
-        GEMINI_API_KEY: 'e2e-test-key',
         VITE_PUSH_SERVER_URL: `http://localhost:${SERVER_PORT}`,
       },
     },

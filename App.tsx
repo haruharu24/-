@@ -6,7 +6,6 @@ import { MedicationForm } from './components/MedicationForm';
 import { CameraModal } from './components/CameraModal';
 import { ScanReviewModal } from './components/ScanReviewModal';
 import { QuickLogSheet } from './components/QuickLogSheet';
-import { InteractionCheckModal } from './components/InteractionCheckModal';
 import { AccountView } from './components/AccountView';
 import { ContactFormView } from './components/ContactFormView';
 import { Medication, MedicationLog, ViewMode, DailyCondition, GlobalActionLog, ReportConfig, ReminderSettings, VitalRecord, MedicalRecord, MedicalContacts } from './types';
@@ -20,7 +19,7 @@ import { MedicalHistoryView } from './features/medicalHistory/MedicalHistoryView
 import { MedicalContactsView } from './features/medicalContacts/MedicalContactsView';
 import { ReminderOverlay } from './components/ReminderOverlay';
 import { OnboardingOverlay } from './components/OnboardingOverlay';
-import { Loader2, RotateCcw, ChevronRight, ChevronLeft, FileDown, Bell, Clock, AlertTriangle, Download, Upload, ShieldAlert, Moon, Sun, HelpCircle, Activity, Syringe, Phone, Users, Settings, Stethoscope, Database, Mail } from 'lucide-react';
+import { Loader2, RotateCcw, ChevronRight, ChevronLeft, FileDown, Bell, Clock, AlertTriangle, Download, Upload, Moon, Sun, HelpCircle, Activity, Syringe, Phone, Users, Settings, Stethoscope, Database, Mail } from 'lucide-react';
 import { recognizeImages } from './utils/ocrRecognize';
 import { parseOcrTextToMedication } from './utils/ocrParse';
 import { markMedicationTaken } from './utils/medicationActions';
@@ -104,7 +103,6 @@ const App: React.FC = () => {
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [pushStatus, setPushStatus] = useState<string | null>(null);
   const [showQuickLog, setShowQuickLog] = useState(false);
-  const [showInteractionCheck, setShowInteractionCheck] = useState(false);
   const [showVitals, setShowVitals] = useState(false);
   const [showMedicalHistory, setShowMedicalHistory] = useState(false);
   const [showMedicalContacts, setShowMedicalContacts] = useState(false);
@@ -750,10 +748,6 @@ const App: React.FC = () => {
         />
       )}
 
-      {showInteractionCheck && (
-        <InteractionCheckModal medications={medications} onClose={() => { setShowInteractionCheck(false); setSettingsCategory(null); }} />
-      )}
-
       {showVitals && (
         <VitalsView
           vitals={vitals}
@@ -939,23 +933,6 @@ const App: React.FC = () => {
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 rounded-2xl flex items-center justify-center"><Phone size={24}/></div>
                       <div className="text-left"><p className="text-lg">{t.settings.medicalContacts}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.medicalContactsDesc}</p></div>
-                    </div>
-                    <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
-                  </button>
-
-                  <button
-                    onClick={() => setShowInteractionCheck(true)}
-                    disabled={medications.filter(m => !m.isFolder).length < 2}
-                    className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all disabled:opacity-50"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-purple-50 dark:bg-purple-500/10 text-purple-600 rounded-2xl flex items-center justify-center"><ShieldAlert size={24}/></div>
-                      <div className="text-left">
-                        <p className="text-lg">{t.settings.interactionCheck}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-500 font-bold">
-                          {medications.filter(m => !m.isFolder).length < 2 ? t.settings.interactionCheckNeedsTwo : t.settings.interactionCheckReady}
-                        </p>
-                      </div>
                     </div>
                     <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
                   </button>
