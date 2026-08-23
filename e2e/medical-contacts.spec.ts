@@ -4,6 +4,7 @@ test.describe('pharmacy & hospital contacts', () => {
   test('fills in and saves pharmacy/hospital contact info, then shows it on reopen', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('薬局・病院の連絡先').click();
 
     await expect(page.getByRole('heading', { name: '薬局・病院の連絡先' })).toBeVisible();
@@ -16,7 +17,9 @@ test.describe('pharmacy & hospital contacts', () => {
 
     await expect(page.getByRole('heading', { name: '薬局・病院の連絡先' })).not.toBeVisible();
 
-    // Reopen and confirm it persisted in app state.
+    // Saving returns all the way to the settings list, so re-enter the category
+    // to reopen it and confirm it persisted in app state.
+    await page.getByText('健康記録').click();
     await page.getByText('薬局・病院の連絡先').click();
     await expect(page.getByLabel('薬局名')).toHaveValue('さくら薬局');
     await expect(page.getByLabel('病院名')).toHaveValue('さくら病院');

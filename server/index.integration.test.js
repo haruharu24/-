@@ -522,3 +522,24 @@ describe('push subscription endpoints', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('contact form endpoint', () => {
+  // This suite never sets SMTP_HOST/SMTP_USER/SMTP_PASS/CONTACT_EMAIL_TO, so
+  // the endpoint's "not configured" branch is exercised here; the happy-path
+  // send is covered separately in contact.integration.test.js with a mocked
+  // transport.
+  it('rejects a request missing required fields', async () => {
+    const res = await postJson('/api/contact', { name: '', email: '', message: '' });
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects a malformed email address', async () => {
+    const res = await postJson('/api/contact', { name: '田中太郎', email: 'not-an-email', message: 'テスト' });
+    expect(res.status).toBe(400);
+  });
+
+  it('responds 503 when SMTP is not configured', async () => {
+    const res = await postJson('/api/contact', { name: '田中太郎', email: 'tanaka@example.com', message: 'テスト' });
+    expect(res.status).toBe(503);
+  });
+});

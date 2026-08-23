@@ -6,8 +6,9 @@ import { MedicationForm } from './components/MedicationForm';
 import { CameraModal } from './components/CameraModal';
 import { ScanReviewModal } from './components/ScanReviewModal';
 import { QuickLogSheet } from './components/QuickLogSheet';
-import { InteractionCheckModal } from './components/InteractionCheckModal';
-import { AccountPanel } from './components/AccountPanel';
+import { AccountView } from './components/AccountView';
+import { ContactFormView } from './components/ContactFormView';
+import { ScreenHeader } from './components/ScreenHeader';
 import { Medication, MedicationLog, ViewMode, DailyCondition, GlobalActionLog, ReportConfig, ReminderSettings, VitalRecord, MedicalRecord, MedicalContacts } from './types';
 import { UNITS, LABELS } from './constants';
 import { HomeView } from './features/home/HomeView';
@@ -19,7 +20,7 @@ import { MedicalHistoryView } from './features/medicalHistory/MedicalHistoryView
 import { MedicalContactsView } from './features/medicalContacts/MedicalContactsView';
 import { ReminderOverlay } from './components/ReminderOverlay';
 import { OnboardingOverlay } from './components/OnboardingOverlay';
-import { Loader2, RotateCcw, ChevronRight, FileDown, Bell, Clock, AlertTriangle, Download, Upload, ShieldAlert, Moon, Sun, HelpCircle, Activity, Syringe, Phone } from 'lucide-react';
+import { Loader2, RotateCcw, ChevronRight, FileDown, Bell, Clock, AlertTriangle, Download, Upload, Moon, Sun, HelpCircle, Activity, Syringe, Phone, Users, Settings, Stethoscope, Database, Mail } from 'lucide-react';
 import { recognizeImages } from './utils/ocrRecognize';
 import { parseOcrTextToMedication } from './utils/ocrParse';
 import { markMedicationTaken } from './utils/medicationActions';
@@ -103,10 +104,12 @@ const App: React.FC = () => {
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [pushStatus, setPushStatus] = useState<string | null>(null);
   const [showQuickLog, setShowQuickLog] = useState(false);
-  const [showInteractionCheck, setShowInteractionCheck] = useState(false);
   const [showVitals, setShowVitals] = useState(false);
   const [showMedicalHistory, setShowMedicalHistory] = useState(false);
   const [showMedicalContacts, setShowMedicalContacts] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
+  const [settingsCategory, setSettingsCategory] = useState<'general' | 'notifications' | 'health' | 'data' | null>(null);
+  const [showContact, setShowContact] = useState(false);
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
 
   const toggleTheme = () => {
@@ -608,7 +611,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-100 dark:bg-slate-800 min-h-screen max-w-md mx-auto shadow-2xl flex flex-col relative overflow-hidden">
+    <div className="bg-slate-100 dark:bg-slate-800 h-dvh max-w-md mx-auto shadow-2xl flex flex-col relative overflow-hidden">
       <main className="flex-1 overflow-hidden relative">
         {view === 'home' && (
           <HomeView
@@ -661,144 +664,51 @@ const App: React.FC = () => {
           <div className="flex flex-col h-full bg-slate-50 dark:bg-slate-900 animate-in fade-in duration-300">
             <div className="bg-slate-50 dark:bg-slate-900 py-3 safe-top border-b border-slate-200 dark:border-slate-700"><h1 className="text-center font-bold text-slate-800 dark:text-slate-100">{t.settings.title}</h1></div>
             <div className="p-5 pb-32 space-y-4">
-              <div className="bg-white dark:bg-slate-800 rounded-[32px] p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
-                <p className="text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest mb-3">{t.settings.language}</p>
-                <div className="flex bg-slate-100 dark:bg-slate-700 rounded-xl p-1">
-                  {(['ja', 'en'] as const).map(lang => (
-                    <button
-                      key={lang}
-                      type="button"
-                      onClick={() => setLanguage(lang)}
-                      className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${language === lang ? 'bg-white dark:bg-slate-800 shadow-sm text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-500'}`}
-                    >
-                      {lang === 'ja' ? '日本語' : 'English'}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-white dark:bg-slate-800 rounded-[32px] p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 rounded-xl flex items-center justify-center">
-                      {theme === 'dark' ? <Moon size={20} /> : <Sun size={20} />}
-                    </div>
-                    <div>
-                      <p className="font-black text-slate-800 dark:text-slate-100">{t.settings.darkMode}</p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-500 font-bold">{t.settings.darkModeDesc}</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={toggleTheme}
-                    role="switch"
-                    aria-checked={theme === 'dark'}
-                    aria-label={t.settings.darkMode}
-                    className={`w-12 h-6 rounded-full transition-colors relative ${theme === 'dark' ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}`}
-                  >
-                    <div className={`absolute top-1 w-4 h-4 bg-white dark:bg-slate-800 rounded-full transition-all ${theme === 'dark' ? 'left-7' : 'left-1'}`} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="bg-white dark:bg-slate-800 rounded-[32px] p-6 border border-slate-100 dark:border-slate-700 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-amber-50 dark:bg-amber-500/10 text-amber-500 rounded-xl flex items-center justify-center">
-                      <Bell size={20} />
-                    </div>
-                    <div>
-                      <p className="font-black text-slate-800 dark:text-slate-100">{t.settings.forceRemind}</p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-500 font-bold">{t.settings.forceRemindDesc}</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setReminderSettings(prev => ({ ...prev, enabled: !prev.enabled }))}
-                    role="switch"
-                    aria-checked={reminderSettings.enabled}
-                    aria-label={t.settings.forceRemind}
-                    className={`w-12 h-6 rounded-full transition-colors relative ${reminderSettings.enabled ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}`}
-                  >
-                    <div className={`absolute top-1 w-4 h-4 bg-white dark:bg-slate-800 rounded-full transition-all ${reminderSettings.enabled ? 'left-7' : 'left-1'}`} />
-                  </button>
-                </div>
-
-                {reminderSettings.enabled && (
-                  <div className="flex items-center gap-3 pt-2 border-t border-slate-50 dark:border-slate-800">
-                    <Clock size={16} className="text-slate-500 dark:text-slate-500" />
-                    <span className="text-sm font-bold text-slate-600 dark:text-slate-300">{t.settings.startTime}</span>
-                    <input
-                      type="time"
-                      value={reminderSettings.time}
-                      onChange={(e) => setReminderSettings(prev => ({ ...prev, time: e.target.value }))}
-                      className="bg-slate-50 dark:bg-slate-900 border-none rounded-lg px-3 py-1 font-black text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 outline-none"
-                    />
-                  </div>
-                )}
-
-                {reminderSettings.enabled && (
-                  <p className="text-[10px] text-slate-500 dark:text-slate-500 font-bold leading-relaxed pt-2 border-t border-slate-50 dark:border-slate-800">
-                    {t.settings.perMedHint}
-                  </p>
-                )}
-
-                {reminderSettings.enabled && pushStatus && (
-                  <div className="flex items-start gap-2 pt-2 border-t border-slate-50 dark:border-slate-800 text-amber-600">
-                    <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-                    <p className="text-[11px] font-bold leading-tight">{pushStatus}(アプリを開いている間の通知チェックのみ有効です)</p>
-                  </div>
-                )}
-              </div>
-
-              <AccountPanel
-                auth={auth}
-                households={households}
-                activeHouseholdId={activeHouseholdId}
-                members={householdMembers}
-                syncStatus={syncStatus}
-                syncError={syncError}
-                subscription={subscription}
-                onLogin={handleLogin}
-                onRegister={handleRegister}
-                onLogout={handleLogout}
-                onCreateHousehold={handleCreateHousehold}
-                onJoinHousehold={handleJoinHousehold}
-                onSelectHousehold={setActiveHouseholdId}
-                onLeaveHousehold={handleLeaveHousehold}
-                onUpdateMemberRole={handleUpdateMemberRole}
-                onTransferOwnership={handleTransferOwnership}
-                onDeleteAccount={handleDeleteAccount}
-                onPurchase={handlePurchase}
-                onRestorePurchases={handleRestorePurchases}
-              />
-
-              <button onClick={() => setShowVitals(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+              <button onClick={() => setSettingsCategory('general')} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-red-50 dark:bg-red-500/10 text-red-600 rounded-2xl flex items-center justify-center"><Activity size={24}/></div>
-                  <div className="text-left"><p className="text-lg">{t.settings.vitalsRecord}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.vitalsRecordDesc}</p></div>
+                  <div className="w-12 h-12 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 rounded-2xl flex items-center justify-center"><Settings size={24}/></div>
+                  <div className="text-left"><p className="text-lg">{t.settings.sectionGeneral}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.sectionGeneralDesc}</p></div>
                 </div>
                 <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
               </button>
 
-              <button onClick={() => setShowMedicalHistory(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+              <button onClick={() => setSettingsCategory('notifications')} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-orange-50 dark:bg-orange-500/10 text-orange-600 rounded-2xl flex items-center justify-center"><Syringe size={24}/></div>
-                  <div className="text-left"><p className="text-lg">{t.settings.medicalHistory}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.medicalHistoryDesc}</p></div>
+                  <div className="w-12 h-12 bg-amber-50 dark:bg-amber-500/10 text-amber-500 rounded-2xl flex items-center justify-center"><Bell size={24}/></div>
+                  <div className="text-left"><p className="text-lg">{t.settings.sectionNotifications}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.sectionNotificationsDesc}</p></div>
                 </div>
                 <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
               </button>
 
-              <button onClick={() => setShowMedicalContacts(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+              <button onClick={() => setShowAccount(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 rounded-2xl flex items-center justify-center"><Phone size={24}/></div>
-                  <div className="text-left"><p className="text-lg">{t.settings.medicalContacts}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.medicalContactsDesc}</p></div>
+                  <div className="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-2xl flex items-center justify-center"><Users size={24}/></div>
+                  <div className="text-left">
+                    <p className="text-lg">{t.settings.familySharing}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-500 font-bold">
+                      {(() => {
+                        if (!auth) return t.settings.familySharingDescGuest;
+                        const activeHousehold = households.find(h => h.id === activeHouseholdId);
+                        return activeHousehold ? `${activeHousehold.name}・${householdMembers.length}人` : auth.user.email;
+                      })()}
+                    </p>
+                  </div>
                 </div>
                 <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
               </button>
 
-              <button onClick={() => setView('report-setup')} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+              <button onClick={() => setSettingsCategory('health')} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-2xl flex items-center justify-center"><FileDown size={24}/></div>
-                  <div className="text-left"><p className="text-lg">{t.settings.reportCreate}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.reportCreateDesc}</p></div>
+                  <div className="w-12 h-12 bg-red-50 dark:bg-red-500/10 text-red-600 rounded-2xl flex items-center justify-center"><Stethoscope size={24}/></div>
+                  <div className="text-left"><p className="text-lg">{t.settings.sectionHealth}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.sectionHealthDesc}</p></div>
+                </div>
+                <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
+              </button>
+
+              <button onClick={() => setSettingsCategory('data')} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 rounded-2xl flex items-center justify-center"><Database size={24}/></div>
+                  <div className="text-left"><p className="text-lg">{t.settings.sectionData}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.sectionDataDesc}</p></div>
                 </div>
                 <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
               </button>
@@ -811,46 +721,12 @@ const App: React.FC = () => {
                 <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
               </button>
 
-              <button
-                onClick={() => setShowInteractionCheck(true)}
-                disabled={medications.filter(m => !m.isFolder).length < 2}
-                className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all disabled:opacity-50"
-              >
+              <button onClick={() => setShowContact(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-purple-50 dark:bg-purple-500/10 text-purple-600 rounded-2xl flex items-center justify-center"><ShieldAlert size={24}/></div>
-                  <div className="text-left">
-                    <p className="text-lg">{t.settings.interactionCheck}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-500 font-bold">
-                      {medications.filter(m => !m.isFolder).length < 2 ? t.settings.interactionCheckNeedsTwo : t.settings.interactionCheckReady}
-                    </p>
-                  </div>
+                  <div className="w-12 h-12 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 rounded-2xl flex items-center justify-center"><Mail size={24}/></div>
+                  <div className="text-left"><p className="text-lg">{t.settings.contact}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.contactDesc}</p></div>
                 </div>
                 <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
-              </button>
-              <div className="bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 shadow-sm divide-y divide-slate-50 dark:divide-slate-800 overflow-hidden">
-                <button onClick={handleExportBackup} className="w-full p-6 flex items-center gap-4 active:bg-slate-50 dark:active:bg-slate-700 transition-colors">
-                  <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0"><Download size={22}/></div>
-                  <div className="text-left"><p className="font-black text-slate-800 dark:text-slate-100">{t.settings.exportData}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.exportDataDesc}</p></div>
-                </button>
-                <button onClick={() => importInputRef.current?.click()} className="w-full p-6 flex items-center gap-4 active:bg-slate-50 dark:active:bg-slate-700 transition-colors">
-                  <div className="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-2xl flex items-center justify-center shrink-0"><Upload size={22}/></div>
-                  <div className="text-left"><p className="font-black text-slate-800 dark:text-slate-100">{t.settings.importData}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.importDataDesc}</p></div>
-                </button>
-                <input ref={importInputRef} type="file" accept="application/json" onChange={handleImportFile} className="hidden" />
-              </div>
-
-              <button onClick={async () => {
-                if (!window.confirm(t.settings.resetConfirm)) return;
-                try {
-                  await resetAllData();
-                  localStorage.clear();
-                  location.reload();
-                } catch (e) {
-                  console.error("Failed to reset data", e);
-                  alert(t.settings.resetFailed);
-                }
-              }} className="w-full p-4 bg-white dark:bg-slate-800 rounded-3xl border border-red-50 dark:border-red-500/20 text-red-600 font-bold flex items-center gap-3 active:scale-95 transition-transform">
-                <RotateCcw size={20} /> {t.settings.resetData}
               </button>
             </div>
           </div>
@@ -860,6 +736,8 @@ const App: React.FC = () => {
       <BottomNav currentView={view} onChange={setView} />
 
       {showOnboarding && <OnboardingOverlay onFinish={handleFinishOnboarding} />}
+
+      {showContact && <ContactFormView onClose={() => setShowContact(false)} />}
 
       {showReminderOverlay && (
         <ReminderOverlay 
@@ -871,16 +749,12 @@ const App: React.FC = () => {
         />
       )}
 
-      {showInteractionCheck && (
-        <InteractionCheckModal medications={medications} onClose={() => setShowInteractionCheck(false)} />
-      )}
-
       {showVitals && (
         <VitalsView
           vitals={vitals}
           onSave={handleSaveVital}
           onDelete={handleDeleteVital}
-          onClose={() => setShowVitals(false)}
+          onClose={() => { setShowVitals(false); setSettingsCategory(null); }}
           readOnly={isViewer}
         />
       )}
@@ -890,7 +764,7 @@ const App: React.FC = () => {
           records={medicalRecords}
           onSave={handleSaveMedicalRecord}
           onDelete={handleDeleteMedicalRecord}
-          onClose={() => setShowMedicalHistory(false)}
+          onClose={() => { setShowMedicalHistory(false); setSettingsCategory(null); }}
           readOnly={isViewer}
         />
       )}
@@ -899,9 +773,213 @@ const App: React.FC = () => {
         <MedicalContactsView
           contacts={medicalContacts}
           onSave={setMedicalContacts}
-          onClose={() => setShowMedicalContacts(false)}
+          onClose={() => { setShowMedicalContacts(false); setSettingsCategory(null); }}
           readOnly={isViewer}
         />
+      )}
+
+      {showAccount && (
+        <AccountView
+          auth={auth}
+          households={households}
+          activeHouseholdId={activeHouseholdId}
+          members={householdMembers}
+          syncStatus={syncStatus}
+          syncError={syncError}
+          subscription={subscription}
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+          onLogout={handleLogout}
+          onCreateHousehold={handleCreateHousehold}
+          onJoinHousehold={handleJoinHousehold}
+          onSelectHousehold={setActiveHouseholdId}
+          onLeaveHousehold={handleLeaveHousehold}
+          onUpdateMemberRole={handleUpdateMemberRole}
+          onTransferOwnership={handleTransferOwnership}
+          onDeleteAccount={handleDeleteAccount}
+          onPurchase={handlePurchase}
+          onRestorePurchases={handleRestorePurchases}
+          onClose={() => setShowAccount(false)}
+        />
+      )}
+
+      {settingsCategory && (
+        <div role="dialog" aria-modal="true" aria-labelledby="settings-category-title" className="fixed inset-0 z-40 bg-slate-50 dark:bg-slate-900 flex flex-col animate-in slide-in-from-bottom duration-300">
+          <ScreenHeader
+            title={
+              settingsCategory === 'general' ? t.settings.sectionGeneral :
+              settingsCategory === 'notifications' ? t.settings.sectionNotifications :
+              settingsCategory === 'health' ? t.settings.sectionHealth :
+              t.settings.sectionData
+            }
+            onBack={() => setSettingsCategory(null)}
+            titleId="settings-category-title"
+          />
+
+          <div className="flex-1 overflow-y-auto p-4 pb-32">
+            <div className="max-w-md mx-auto space-y-4">
+              {settingsCategory === 'general' && (
+                <>
+                  <div className="bg-white dark:bg-slate-800 rounded-[32px] p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                    <p className="text-[10px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest mb-3">{t.settings.language}</p>
+                    <div className="flex bg-slate-100 dark:bg-slate-700 rounded-xl p-1">
+                      {(['ja', 'en'] as const).map(lang => (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => setLanguage(lang)}
+                          className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${language === lang ? 'bg-white dark:bg-slate-800 shadow-sm text-emerald-700 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-500'}`}
+                        >
+                          {lang === 'ja' ? '日本語' : 'English'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="bg-white dark:bg-slate-800 rounded-[32px] p-6 border border-slate-100 dark:border-slate-700 shadow-sm">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 rounded-xl flex items-center justify-center">
+                          {theme === 'dark' ? <Moon size={20} /> : <Sun size={20} />}
+                        </div>
+                        <div>
+                          <p className="font-black text-slate-800 dark:text-slate-100">{t.settings.darkMode}</p>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-500 font-bold">{t.settings.darkModeDesc}</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={toggleTheme}
+                        role="switch"
+                        aria-checked={theme === 'dark'}
+                        aria-label={t.settings.darkMode}
+                        className={`w-12 h-6 rounded-full transition-colors relative ${theme === 'dark' ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}`}
+                      >
+                        <div className={`absolute top-1 w-4 h-4 bg-white dark:bg-slate-800 rounded-full transition-all ${theme === 'dark' ? 'left-7' : 'left-1'}`} />
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {settingsCategory === 'notifications' && (
+                <div className="bg-white dark:bg-slate-800 rounded-[32px] p-6 border border-slate-100 dark:border-slate-700 shadow-sm space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-amber-50 dark:bg-amber-500/10 text-amber-500 rounded-xl flex items-center justify-center">
+                        <Bell size={20} />
+                      </div>
+                      <div>
+                        <p className="font-black text-slate-800 dark:text-slate-100">{t.settings.forceRemind}</p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-500 font-bold">{t.settings.forceRemindDesc}</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setReminderSettings(prev => ({ ...prev, enabled: !prev.enabled }))}
+                      role="switch"
+                      aria-checked={reminderSettings.enabled}
+                      aria-label={t.settings.forceRemind}
+                      className={`w-12 h-6 rounded-full transition-colors relative ${reminderSettings.enabled ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}`}
+                    >
+                      <div className={`absolute top-1 w-4 h-4 bg-white dark:bg-slate-800 rounded-full transition-all ${reminderSettings.enabled ? 'left-7' : 'left-1'}`} />
+                    </button>
+                  </div>
+
+                  {reminderSettings.enabled && (
+                    <div className="flex items-center gap-3 pt-2 border-t border-slate-50 dark:border-slate-800">
+                      <Clock size={16} className="text-slate-500 dark:text-slate-500" />
+                      <span className="text-sm font-bold text-slate-600 dark:text-slate-300">{t.settings.startTime}</span>
+                      <input
+                        type="time"
+                        value={reminderSettings.time}
+                        onChange={(e) => setReminderSettings(prev => ({ ...prev, time: e.target.value }))}
+                        className="bg-slate-50 dark:bg-slate-900 border-none rounded-lg px-3 py-1 font-black text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 outline-none"
+                      />
+                    </div>
+                  )}
+
+                  {reminderSettings.enabled && (
+                    <p className="text-[10px] text-slate-500 dark:text-slate-500 font-bold leading-relaxed pt-2 border-t border-slate-50 dark:border-slate-800">
+                      {t.settings.perMedHint}
+                    </p>
+                  )}
+
+                  {reminderSettings.enabled && pushStatus && (
+                    <div className="flex items-start gap-2 pt-2 border-t border-slate-50 dark:border-slate-800 text-amber-600">
+                      <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                      <p className="text-[11px] font-bold leading-tight">{pushStatus}(アプリを開いている間の通知チェックのみ有効です)</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {settingsCategory === 'health' && (
+                <>
+                  <button onClick={() => setShowVitals(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-red-50 dark:bg-red-500/10 text-red-600 rounded-2xl flex items-center justify-center"><Activity size={24}/></div>
+                      <div className="text-left"><p className="text-lg">{t.settings.vitalsRecord}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.vitalsRecordDesc}</p></div>
+                    </div>
+                    <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
+                  </button>
+
+                  <button onClick={() => setShowMedicalHistory(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-orange-50 dark:bg-orange-500/10 text-orange-600 rounded-2xl flex items-center justify-center"><Syringe size={24}/></div>
+                      <div className="text-left"><p className="text-lg">{t.settings.medicalHistory}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.medicalHistoryDesc}</p></div>
+                    </div>
+                    <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
+                  </button>
+
+                  <button onClick={() => setShowMedicalContacts(true)} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 rounded-2xl flex items-center justify-center"><Phone size={24}/></div>
+                      <div className="text-left"><p className="text-lg">{t.settings.medicalContacts}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.medicalContactsDesc}</p></div>
+                    </div>
+                    <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
+                  </button>
+
+                  <button onClick={() => { setSettingsCategory(null); setView('report-setup'); }} className="w-full p-6 bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 flex items-center justify-between font-black text-slate-800 dark:text-slate-100 shadow-sm active:scale-95 transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-2xl flex items-center justify-center"><FileDown size={24}/></div>
+                      <div className="text-left"><p className="text-lg">{t.settings.reportCreate}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.reportCreateDesc}</p></div>
+                    </div>
+                    <ChevronRight size={20} className="text-slate-300 dark:text-slate-600" />
+                  </button>
+                </>
+              )}
+
+              {settingsCategory === 'data' && (
+                <>
+                  <div className="bg-white dark:bg-slate-800 rounded-[32px] border border-slate-100 dark:border-slate-700 shadow-sm divide-y divide-slate-50 dark:divide-slate-800 overflow-hidden">
+                    <button onClick={handleExportBackup} className="w-full p-6 flex items-center gap-4 active:bg-slate-50 dark:active:bg-slate-700 transition-colors">
+                      <div className="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0"><Download size={22}/></div>
+                      <div className="text-left"><p className="font-black text-slate-800 dark:text-slate-100">{t.settings.exportData}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.exportDataDesc}</p></div>
+                    </button>
+                    <button onClick={() => importInputRef.current?.click()} className="w-full p-6 flex items-center gap-4 active:bg-slate-50 dark:active:bg-slate-700 transition-colors">
+                      <div className="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 text-blue-600 rounded-2xl flex items-center justify-center shrink-0"><Upload size={22}/></div>
+                      <div className="text-left"><p className="font-black text-slate-800 dark:text-slate-100">{t.settings.importData}</p><p className="text-xs text-slate-500 dark:text-slate-500 font-bold">{t.settings.importDataDesc}</p></div>
+                    </button>
+                    <input ref={importInputRef} type="file" accept="application/json" onChange={handleImportFile} className="hidden" />
+                  </div>
+
+                  <button onClick={async () => {
+                    if (!window.confirm(t.settings.resetConfirm)) return;
+                    try {
+                      await resetAllData();
+                      localStorage.clear();
+                      location.reload();
+                    } catch (e) {
+                      console.error("Failed to reset data", e);
+                      alert(t.settings.resetFailed);
+                    }
+                  }} className="w-full p-4 bg-white dark:bg-slate-800 rounded-3xl border border-red-50 dark:border-red-500/20 text-red-600 font-bold flex items-center gap-3 active:scale-95 transition-transform">
+                    <RotateCcw size={20} /> {t.settings.resetData}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {showQuickLog && (

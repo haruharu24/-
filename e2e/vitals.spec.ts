@@ -4,6 +4,7 @@ test.describe('vitals tracking', () => {
   test('records a vital reading from settings and shows it in the list', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('健康記録').click();
     await page.getByText('バイタル記録').click();
 
     await expect(page.getByRole('heading', { name: 'バイタル記録' })).toBeVisible();

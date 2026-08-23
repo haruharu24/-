@@ -35,6 +35,7 @@ import {
   updateSubscriptionFromWebhook,
 } from './accountStore.js';
 import { requireActiveSubscription, requireHouseholdOwnerActiveSubscription } from './subscription.js';
+import { sendContactEmail, isMailerConfigured } from './mailer.js';
 
 const PORT = process.env.PORT || 8787;
 const PUBLIC_SERVER_URL = process.env.PUBLIC_SERVER_URL || `http://localhost:${PORT}`;
@@ -108,6 +109,29 @@ app.post('/api/snooze', (req, res) => {
   if (!endpoint || !reminderId) return res.status(400).json({ error: 'endpoint and reminderId are required' });
   setReminderSnooze(endpoint, reminderId, Date.now() + (Number(minutes) || 15) * 60 * 1000);
   res.json({ ok: true });
+});
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+app.post('/api/contact', async (req, res) => {
+  const { name, email, message } = req.body || {};
+  if (!name || !email || !message) {
+    return res.status(400).json({ error: 'お名前・メールアドレス・お問い合わせ内容を入力してください' });
+  }
+  if (!EMAIL_PATTERN.test(email)) {
+    return res.status(400).json({ error: 'メールアドレスの形式が正しくありません' });
+  }
+  if (!isMailerConfigured()) {
+    console.error('Contact form submitted but SMTP is not configured (SMTP_HOST/SMTP_USER/SMTP_PASS/CONTACT_EMAIL_TO).');
+    return res.status(503).json({ error: '現在お問い合わせを受け付けできません。しばらくしてから再度お試しください。' });
+  }
+  try {
+    await sendContactEmail({ name, email, message });
+    res.json({ ok: true });
+  } catch (e) {
+    console.error('Failed to send contact email:', e.message);
+    res.status(500).json({ error: '送信に失敗しました。しばらくしてから再度お試しください。' });
+  }
 });
 
 // --- Accounts, households (family/caregiver sharing groups), and data sync ---

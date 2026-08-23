@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronLeft, Plus, Trash2, Activity, Weight, Thermometer, Droplet } from 'lucide-react';
+import { Plus, Trash2, Activity, Weight, Thermometer, Droplet } from 'lucide-react';
 import { format } from 'date-fns';
 import { VitalRecord, VitalType } from '../../types';
 import { TrendChart } from '../../components/TrendChart';
+import { ScreenHeader } from '../../components/ScreenHeader';
 import { VitalRecordForm } from './VitalRecordForm';
 import { VITAL_TYPES, VITAL_TYPE_LABELS, VITAL_TYPE_UNITS, groupVitalsByType, buildVitalSeries, formatVitalValue } from '../../utils/vitalsChart';
 
@@ -28,11 +29,7 @@ export const VitalsView: React.FC<VitalsViewProps> = ({ vitals, onSave, onDelete
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="vitals-view-title" className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-900 flex flex-col animate-in slide-in-from-bottom duration-300">
-      <div className="bg-white dark:bg-slate-800 px-4 py-3 flex items-center justify-between shadow-sm border-b border-slate-200 dark:border-slate-700 safe-top">
-        <button onClick={onClose} aria-label="戻る" className="p-2 -ml-2 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full transition-colors"><ChevronLeft size={24} /></button>
-        <h2 id="vitals-view-title" className="text-sm font-black text-slate-800 dark:text-slate-100 tracking-tight">バイタル記録</h2>
-        <div className="w-10" />
-      </div>
+      <ScreenHeader title="バイタル記録" onBack={onClose} titleId="vitals-view-title" />
 
       <div className="flex-1 overflow-y-auto p-4 pb-32">
         <div className="max-w-md mx-auto space-y-6">

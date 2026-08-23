@@ -4,6 +4,7 @@ test.describe('reminder settings', () => {
   test('enabling the global reminder shows the time picker and the per-medication hint', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: '設定', exact: true }).click();
+    await page.getByText('通知').click();
 
     await expect(page.getByText('開始時間:')).not.toBeVisible();
     await page.getByRole('switch', { name: '強制リマインド' }).click();

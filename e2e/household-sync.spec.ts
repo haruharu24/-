@@ -19,17 +19,21 @@ test.describe('family sharing (household sync)', () => {
     await pageB.goto('/');
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
 
     // Device A: register and create a household.
-    await pageA.getByRole('button', { name: '新規登録' }).click();
+    await pageA.getByRole('button', { name: '新規登録する' }).click();
     await pageA.getByPlaceholder('メールアドレス').fill(`alice-${suffix}@example.com`);
     await pageA.getByPlaceholder('パスワード(8文字以上)').fill('password123');
     await pageA.getByRole('button', { name: 'アカウントを作成する' }).click();
-    await expect(pageA.getByText(`alice-${suffix}@example.com`)).toBeVisible();
+    await expect(pageA.getByRole('dialog', { name: '家族と共有' }).getByText(`alice-${suffix}@example.com`)).toBeVisible();
     await activateSubscription(request, `alice-${suffix}@example.com`, 'password123');
     await pageA.reload();
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
 
+    await pageA.getByRole('button', { name: /新しい世帯を作る/ }).click();
     await pageA.getByPlaceholder('例: 田中家').fill('E2E家族');
     await pageA.getByRole('button', { name: '作成', exact: true }).click();
 
@@ -38,18 +42,25 @@ test.describe('family sharing (household sync)', () => {
     expect(inviteCode).toBeTruthy();
 
     // Device B: register and join with the invite code.
-    await pageB.getByRole('button', { name: '新規登録' }).click();
+    await pageB.getByRole('button', { name: '新規登録する' }).click();
     await pageB.getByPlaceholder('メールアドレス').fill(`bob-${suffix}@example.com`);
     await pageB.getByPlaceholder('パスワード(8文字以上)').fill('password123');
     await pageB.getByRole('button', { name: 'アカウントを作成する' }).click();
-    await expect(pageB.getByText(`bob-${suffix}@example.com`)).toBeVisible();
+    await expect(pageB.getByRole('dialog', { name: '家族と共有' }).getByText(`bob-${suffix}@example.com`)).toBeVisible();
     await activateSubscription(request, `bob-${suffix}@example.com`, 'password123');
     await pageB.reload();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
 
+    await pageB.getByRole('button', { name: /招待コードで参加/ }).click();
     await pageB.getByPlaceholder('招待コード').fill(inviteCode!);
     await pageB.getByRole('button', { name: '参加', exact: true }).click();
-    await expect(pageB.getByText('E2E家族')).toBeVisible();
+    await expect(pageB.getByRole('dialog', { name: '家族と共有' }).getByText('E2E家族')).toBeVisible();
+
+    // Close the family-sharing page (it's a full-screen overlay that would
+    // otherwise block clicks on the bottom nav underneath).
+    await pageA.getByRole('button', { name: '戻る' }).click();
+    await pageB.getByRole('button', { name: '戻る' }).click();
 
     // Device A adds a medication.
     await pageA.getByRole('button', { name: 'ホーム', exact: true }).click();

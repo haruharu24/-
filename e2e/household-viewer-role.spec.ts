@@ -16,17 +16,21 @@ test.describe('family sharing: view-only (viewer) role', () => {
     await pageB.goto('/');
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
 
     // Device A: owner registers and creates a household.
-    await pageA.getByRole('button', { name: '新規登録' }).click();
+    await pageA.getByRole('button', { name: '新規登録する' }).click();
     await pageA.getByPlaceholder('メールアドレス').fill(`owner-${suffix}@example.com`);
     await pageA.getByPlaceholder('パスワード(8文字以上)').fill('password123');
     await pageA.getByRole('button', { name: 'アカウントを作成する' }).click();
-    await expect(pageA.getByText(`owner-${suffix}@example.com`)).toBeVisible();
+    await expect(pageA.getByRole('dialog', { name: '家族と共有' }).getByText(`owner-${suffix}@example.com`)).toBeVisible();
     await activateSubscription(request, `owner-${suffix}@example.com`, 'password123');
     await pageA.reload();
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
 
+    await pageA.getByRole('button', { name: /新しい世帯を作る/ }).click();
     await pageA.getByPlaceholder('例: 田中家').fill('権限テスト家族');
     await pageA.getByRole('button', { name: '作成', exact: true }).click();
 
@@ -35,38 +39,49 @@ test.describe('family sharing: view-only (viewer) role', () => {
     expect(inviteCode).toBeTruthy();
 
     // Device B: member registers and joins.
-    await pageB.getByRole('button', { name: '新規登録' }).click();
+    await pageB.getByRole('button', { name: '新規登録する' }).click();
     await pageB.getByPlaceholder('メールアドレス').fill(`viewer-${suffix}@example.com`);
     await pageB.getByPlaceholder('パスワード(8文字以上)').fill('password123');
     await pageB.getByRole('button', { name: 'アカウントを作成する' }).click();
-    await expect(pageB.getByText(`viewer-${suffix}@example.com`)).toBeVisible();
+    await expect(pageB.getByRole('dialog', { name: '家族と共有' }).getByText(`viewer-${suffix}@example.com`)).toBeVisible();
     await activateSubscription(request, `viewer-${suffix}@example.com`, 'password123');
     await pageB.reload();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
 
+    await pageB.getByRole('button', { name: /招待コードで参加/ }).click();
     await pageB.getByPlaceholder('招待コード').fill(inviteCode!);
     await pageB.getByRole('button', { name: '参加', exact: true }).click();
-    await expect(pageB.getByText('権限テスト家族')).toBeVisible();
+    await expect(pageB.getByRole('dialog', { name: '家族と共有' }).getByText('権限テスト家族')).toBeVisible();
+
+    // Close the family-sharing page (a full-screen overlay) before using the bottom nav.
+    await pageB.getByRole('button', { name: '戻る' }).click();
 
     // Before any role change, the member is a full editor: the add menu is visible.
     await pageB.getByRole('button', { name: 'ホーム', exact: true }).click();
     await expect(pageB.getByRole('button', { name: '追加' })).toBeVisible();
     await pageB.getByRole('button', { name: '設定', exact: true }).click();
+    // Stay on the family-sharing page so the WebSocket-driven role-change notice
+    // (asserted below) has somewhere to render into.
+    await pageB.getByRole('button', { name: '家族と共有' }).click();
 
     // Owner demotes the member to viewer. The member list isn't live-updated when
     // someone else joins, so reload to pick up the new member first.
     await pageA.reload();
     await pageA.getByRole('button', { name: '設定', exact: true }).click();
+    await pageA.getByRole('button', { name: '家族と共有' }).click();
     // Appears both in the member row and in the owner-transfer select's options.
     await expect(pageA.getByText(`viewer-${suffix}@example.com`).first()).toBeVisible();
     await pageA.getByRole('button', { name: '閲覧のみ' }).click();
 
     // The member sees the read-only notice and loses the add-menu entry point.
     await expect(pageB.getByText('閲覧のみのメンバーです。お薬の追加・編集はできません。')).toBeVisible({ timeout: 10_000 });
+    await pageB.getByRole('button', { name: '戻る' }).click();
     await pageB.getByRole('button', { name: 'ホーム', exact: true }).click();
     await expect(pageB.getByRole('button', { name: '追加' })).not.toBeVisible();
 
     // The owner adds a medication; the (now read-only) member still sees it sync in.
+    await pageA.getByRole('button', { name: '戻る' }).click();
     await pageA.getByRole('button', { name: 'ホーム', exact: true }).click();
     await pageA.getByRole('button', { name: '追加' }).click();
     await pageA.getByText('手動入力').click();

@@ -11,7 +11,7 @@ test.describe('home navigation', () => {
     await expect(page.getByText('お薬ボックス')).toBeVisible();
 
     await page.getByRole('button', { name: '設定', exact: true }).click();
-    await expect(page.getByText('ダークモード')).toBeVisible();
+    await expect(page.getByText('一般')).toBeVisible();
 
     await page.getByRole('button', { name: 'ホーム', exact: true }).click();
     await expect(page.getByText('今日の服薬')).toBeVisible();
